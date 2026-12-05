@@ -1,0 +1,7 @@
+{
+  "appId": "com.jothisha.kendraya",
+  "appName": "ජෝතිෂ කේන්ද්‍රය",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}

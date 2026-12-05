@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>ජෝතිෂ කේන්ද්‍රය</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600&family=Noto+Serif+Sinhala:wght@500;700&display=swap">
+<style>
+/* Layout: one calm column. Input card on top, summary strip, then tabbed readouts. Charts are the only graphic moment. */
+:root {
+  --bg: #f2f4f9; --surface: #ffffff; --surface2: #e9ecf5; --ink: #181d3a; --muted: #5a617f; --line: #d3d8e8; --line-strong: #5b6390;
+  --accent: #b9500a; --accent-soft: #fbe9db; --on-accent: #ffffff; --good: #1d7a4a; --bad: #b3261e; --warn: #8a6100;
+  --font-head: 'Noto Serif Sinhala', 'Iskoola Pota', serif;
+  --font-body: 'Noto Sans Sinhala', 'Iskoola Pota', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1124; --surface: #171b35; --surface2: #202546; --ink: #e8eafc; --muted: #9aa1c9; --line: #2c3260; --line-strong: #8d95cc;
+  --accent: #f1a05a; --accent-soft: #3a2a22; --on-accent: #1b1204; --good: #5fd39a; --bad: #ff8b83; --warn: #e8bf5a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e1124; --surface: #171b35; --surface2: #202546; --ink: #e8eafc; --muted: #9aa1c9; --line: #2c3260; --line-strong: #8d95cc;
+  --accent: #f1a05a; --accent-soft: #3a2a22; --on-accent: #1b1204; --good: #5fd39a; --bad: #ff8b83; --warn: #e8bf5a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.65; margin: 0;
+  padding-block: 0 calc(84px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.app { max-width: 820px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.35; text-wrap: balance; margin: 0; }
+h1 { font-size: 1.85rem; } h2 { font-size: 1.2rem; } h3 { font-size: 1.02rem; }
+p { margin: 0; }
+.top { display: flex; flex-direction: column; gap: 4px; }
+.top p { color: var(--muted); max-width: 62ch; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 16px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field label { font-size: .8rem; color: var(--muted); letter-spacing: .02em; }
+input, select, button { font: inherit; color: inherit; }
+input, select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 16px; min-height: 44px; min-width: 0; width: 100%; }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 8px; padding: 12px 22px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.btn.alt { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); font-weight: 500; }
+.btn:hover { filter: brightness(1.08); }
+.note { font-size: .85rem; color: var(--muted); }
+.banner { background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; font-size: .88rem; }
+.err { color: var(--bad); font-weight: 500; }
+.saved { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
+.chip { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+.chip button { background: none; border: 0; padding: 4px 10px; cursor: pointer; }
+.chip .x { color: var(--muted); padding: 4px 9px 4px 4px; }
+.sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 0; }
+.sum > div { padding: 10px 14px; min-width: 0; box-shadow: 1px 0 0 0 var(--line), 0 1px 0 0 var(--line); }
+.sum dt { font-size: .75rem; color: var(--muted); }
+.sum dd { margin: 0; font-weight: 600; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+.tabs a { white-space: nowrap; padding: 9px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.panel { display: flex; flex-direction: column; gap: 18px; }
+.panel[hidden] { display: none; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.chartbox { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.chartbox svg { width: 100%; max-width: 460px; height: auto; align-self: center; }
+.ch-line { stroke: var(--line-strong); fill: none; stroke-width: 1.4; }
+.ch-cell { fill: var(--surface); }
+.ch-lagcell { fill: var(--accent-soft); }
+.ch-txt { fill: var(--ink); font-family: var(--font-body); font-size: 15px; font-weight: 500; text-anchor: middle; }
+.ch-sign { fill: var(--muted); font-family: var(--font-body); font-size: 10px; }
+.ch-title { fill: var(--muted); font-family: var(--font-head); font-size: 13px; text-anchor: middle; }
+.ex { fill: var(--good); } .de { fill: var(--bad); } .lg { fill: var(--accent); font-weight: 700; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button, .seg a { background: var(--bg); border: 0; padding: 9px 14px; min-height: 40px; display: inline-flex; align-items: center; color: inherit; text-decoration: none; cursor: pointer; font-size: .85rem; }
+.seg button[aria-pressed="true"], .seg a[aria-current="true"] { background: var(--ink); color: var(--bg); }
+.legend { font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .9rem; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: top; }
+th { background: var(--surface2); font-weight: 600; font-size: .8rem; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.wrapc { white-space: normal; min-width: 220px; }
+.pill { display: inline-block; font-size: .75rem; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line-strong); margin-right: 4px; }
+.pill.good { color: var(--good); border-color: var(--good); } .pill.bad { color: var(--bad); border-color: var(--bad); } .pill.warn { color: var(--warn); border-color: var(--warn); }
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.kv .item { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--surface); min-width: 0; }
+.kv .item b { display: block; font-size: .78rem; color: var(--muted); font-weight: 500; }
+.kv .item span { font-weight: 600; }
+.kv .item small { display: block; color: var(--muted); }
+details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+details > summary { cursor: pointer; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸"; color: var(--muted); }
+details[open] > summary::before { content: "▾"; }
+details.now { border-color: var(--accent); }
+details > .in { padding: 0 12px 12px; }
+.yoga { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; }
+.yoga b { font-family: var(--font-head); }
+.prose { max-width: 70ch; display: flex; flex-direction: column; gap: 10px; }
+.prose ul { margin: 0; padding-left: 20px; }
+.lead { color: var(--muted); font-size: .9rem; }
+td.n, th.n { text-align: center; padding-left: 8px; padding-right: 8px; }
+td.lagcol, th.lagcol { box-shadow: inset 0 0 0 1px var(--accent); }
+.heat { font-weight: 600; }
+tr.total td { font-weight: 700; border-top: 2px solid var(--line-strong); }
+.verdict { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.verdict .big { font-family: var(--font-head); font-size: 1.6rem; font-weight: 700; }
+
+.appbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.appbar h1 { font-size: 1.15rem; } .who { margin: 0; font-size: .8rem; color: var(--muted); }
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.iconbtn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+main { display: flex; flex-direction: column; gap: 18px; padding-top: 16px; }
+.bottomnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: flex; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.bottomnav a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 2px; min-height: 58px; font-size: .72rem; line-height: 1.25; color: var(--muted); text-decoration: none; text-align: center; }
+.bottomnav a[aria-current="true"] { color: var(--accent); font-weight: 600; }
+.bottomnav svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.back { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: none; font-weight: 600; }
+.subnav { align-self: flex-start; }
+.hero { border-left: 4px solid var(--line-strong); display: flex; flex-direction: column; gap: 8px; }
+.hero.good { border-left-color: var(--good); } .hero.care { border-left-color: var(--bad); } .hero.mixed { border-left-color: var(--warn); }
+.hero ul, .why { margin: 0; padding-left: 18px; color: var(--muted); font-size: .9rem; }
+.trow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.trow:last-child { border-bottom: 0; } .trow > span:first-child { flex: 1 1 140px; } .trow b { font-variant-numeric: tabular-nums; }
+.mrow { display: flex; align-items: center; gap: 12px; padding: 14px 4px; min-height: 56px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.mrow:last-child { border-bottom: 0; } .mrow div { flex: 1; min-width: 0; } .mrow small { display: block; color: var(--muted); } .mrow i { color: var(--muted); font-style: normal; font-size: 1.3rem; }
+.day { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-left-width: 4px; border-radius: 8px; background: var(--surface); }
+.day.good { border-left-color: var(--good); } .day.care { border-left-color: var(--bad); } .day.mixed { border-left-color: var(--warn); }
+.day .dd { width: 46px; text-align: center; flex: none; line-height: 1.2; } .day .dd b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; } .day .dd span { font-size: .75rem; color: var(--muted); }
+.day .dm { flex: 1; min-width: 0; } .day .dm .r { font-size: .8rem; color: var(--muted); }
+.days { display: flex; flex-direction: column; gap: 8px; }
+.tone-good { color: var(--good); } .tone-care { color: var(--bad); } .tone-mixed { color: var(--warn); }
+.ptext { margin: 0; }
+@media (max-width: 520px) { h1 { font-size: 1.5rem; } .card { padding: 14px; } }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: filter .15s; } }
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <div class="ab-title"><h1>ජෝතිෂ කේන්ද්‍රය</h1><p class="who" id="who"></p></div>
+    <a class="iconbtn" href="#edit" aria-label="උපන් විස්තර වෙනස් කරන්න"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></a>
+  </header>
+  <main id="panels">
+    <section class="panel" id="p-edit">
+      <h2>උපන් විස්තර</h2>
+      <form class="card form" id="f" autocomplete="off">
+    <div class="field"><label for="name">නම (අමතර)</label><input id="name" type="text" maxlength="60"></div>
+    <div class="field"><label for="date">උපන් දිනය</label><input id="date" type="date" min="1800-01-01" max="2100-12-31" required></div>
+    <div class="field"><label for="time">උපන් වෙලාව (පැය : මිනිත්තු : තත්පර)</label><input id="time" type="time" step="1" required></div>
+    <div class="field"><label for="place">උපන් ස්ථානය</label><select id="place"></select></div>
+    <div class="field"><label for="lat">අක්ෂාංශය (උතුර +)</label><input id="lat" type="number" step="0.0001" min="-65" max="65" required></div>
+    <div class="field"><label for="lon">දේශාංශය (නැගෙනහිර +)</label><input id="lon" type="number" step="0.0001" min="-180" max="180" required></div>
+    <div class="field"><label for="tzmode">වේලා කලාපය</label>
+      <select id="tzmode"><option value="auto">ශ්‍රී ලංකා (ඓතිහාසික වෙලාව ස්වයංක්‍රීය)</option><option value="manual">අතින් ඇතුළත් කරන්න</option></select></div>
+    <div class="field"><label for="off">UTC වෙනස (පැය, උදා 5.5)</label><input id="off" type="number" step="0.25" min="-12" max="14" value="5.5"></div>
+    <div class="field"><label for="ayan">අයනාංශය</label>
+      <select id="ayan"><option value="lahiri">ලාහිරි (චිත්‍රපක්ෂ)</option><option value="raman">රාමන්</option><option value="kp">කේ.පී. (කෘෂ්ණමූර්ති)</option></select></div>
+    <div class="field"><label for="node">රාහු කේතු</label>
+      <select id="node"><option value="mean">මධ්‍යම (මීන් නෝඩ්)</option><option value="true">සත්‍ය (ට්‍රූ නෝඩ්)</option></select></div>
+    <div class="actions">
+      <button class="btn" type="submit">කේන්ද්‍රය සාදන්න</button>
+      <button class="btn alt" type="button" id="save">සුරකින්න</button>
+      <span class="note" id="tznote"></span>
+    </div>
+    <div class="saved" id="saved" hidden></div>
+    <div class="banner" id="banner" style="grid-column:1/-1">ආරම්භ කිරීමට ඔබේ උපන් විස්තර ඇතුළත් කර “කේන්ද්‍රය සාදන්න” ඔබන්න. දැන් පෙන්වන්නේ උදාහරණ දත්තවලින් සාදා ඇති කේන්ද්‍රයකි.</div>
+    <div class="err" id="err" style="grid-column:1/-1" role="alert"></div>
+  </form>
+    </section>
+  </main>
+</div>
+<nav class="bottomnav" id="bnav" aria-label="ප්‍රධාන මෙනුව" hidden><a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>අද</span></a><a href="#chart"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><path d="M4 12h16M12 4v16"/></svg><span>කේන්ද්‍රය</span></a><a href="#phala"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span>පලාපල</span></a><a href="#subha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>සුබ අසුබ</span></a><a href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg><span>තවත්</span></a></nav>
+
+<script>
+var JY = (function () {
+  var R = Math.PI / 180;
+  function norm(x) { x = x % 360; return x < 0 ? x + 360 : x; }
+  function norm180(x) { x = norm(x); return x > 180 ? x - 360 : x; }
+
+  function julday(Y, M, D, H) {
+    if (M <= 2) { Y -= 1; M += 12; }
+    var A = Math.floor(Y / 100), B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (M + 1)) + D + H / 24 + B - 1524.5;
+  }
+  function calendar(jd) {
+    jd += 0.5;
+    var Z = Math.floor(jd), F = jd - Z, A = Z;
+    if (Z >= 2299161) { var al = Math.floor((Z - 1867216.25) / 36524.25); A = Z + 1 + al - Math.floor(al / 4); }
+    var B = A + 1524, C = Math.floor((B - 122.1) / 365.25), D = Math.floor(365.25 * C), E = Math.floor((B - D) / 30.6001);
+    var day = B - D - Math.floor(30.6001 * E);
+    var month = E < 14 ? E - 1 : E - 13;
+    var year = month > 2 ? C - 4716 : C - 4715;
+    return { Y: year, M: month, D: day, H: F * 24 };
+  }
+  function weekday(jd) { return (Math.floor(jd + 1.5)) % 7; } // 0 = Sunday, for the UT date of jd
+
+  function deltaT(y) {
+    var t;
+    if (y < 1860) { t = y - 1800; return 13.72 - 0.332447 * t + 0.0068612 * t * t + 0.0041116 * Math.pow(t, 3) - 0.00037436 * Math.pow(t, 4) + 0.0000121272 * Math.pow(t, 5) - 0.0000001699 * Math.pow(t, 6) + 0.000000000875 * Math.pow(t, 7); }
+    if (y < 1900) { t = y - 1860; return 7.62 + 0.5737 * t - 0.251754 * t * t + 0.01680668 * Math.pow(t, 3) - 0.0004473624 * Math.pow(t, 4) + Math.pow(t, 5) / 233174; }
+    if (y < 1920) { t = y - 1900; return -2.79 + 1.494119 * t - 0.0598939 * t * t + 0.0061966 * Math.pow(t, 3) - 0.000197 * Math.pow(t, 4); }
+    if (y < 1941) { t = y - 1920; return 21.20 + 0.84493 * t - 0.076100 * t * t + 0.0020936 * Math.pow(t, 3); }
+    if (y < 1961) { t = y - 1950; return 29.07 + 0.407 * t - t * t / 233 + Math.pow(t, 3) / 2547; }
+    if (y < 1986) { t = y - 1975; return 45.45 + 1.067 * t - t * t / 260 - Math.pow(t, 3) / 718; }
+    if (y < 2005) { t = y - 2000; return 63.86 + 0.3345 * t - 0.060374 * t * t + 0.0017275 * Math.pow(t, 3) + 0.000651814 * Math.pow(t, 4) + 0.00002373599 * Math.pow(t, 5); }
+    if (y < 2050) { t = y - 2000; return 62.92 + 0.32217 * t + 0.005589 * t * t; }
+    t = (y - 1820) / 100; return -20 + 32 * t * t;
+  }
+  function ttFromUT(jdUT) { var c = calendar(jdUT); return jdUT + deltaT(c.Y + (c.M - 0.5) / 12) / 86400; }
+
+  function nutation(T) {
+    var Om = 125.04452 - 1934.136261 * T, L = 280.4665 + 36000.7698 * T, Lp = 218.3165 + 481267.8813 * T;
+    return {
+      dpsi: (-17.20 * Math.sin(Om * R) - 1.32 * Math.sin(2 * L * R) - 0.23 * Math.sin(2 * Lp * R) + 0.21 * Math.sin(2 * Om * R)) / 3600,
+      deps: (9.20 * Math.cos(Om * R) + 0.57 * Math.cos(2 * L * R) + 0.10 * Math.cos(2 * Lp * R) - 0.09 * Math.cos(2 * Om * R)) / 3600
+    };
+  }
+  function meanObliquity(T) { return 23.439291 - 0.0130042 * T - 1.64e-7 * T * T + 5.04e-7 * T * T * T; }
+
+  // ---- Ayanamsa (mean), degrees ----
+  var AYAN0 = { lahiri: 23.85705, raman: 22.4110, kp: 23.7605 };
+  function ayanamsa(T, kind) {
+    var p = (5028.796195 * T + 1.1054348 * T * T) / 3600;
+    return (AYAN0[kind] || AYAN0.lahiri) + p;
+  }
+
+  // ---- Sun (Meeus ch.25) tropical apparent longitude ----
+  function sunTropical(T) {
+    var L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+    var M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+    var C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M * R) + (0.019993 - 0.000101 * T) * Math.sin(2 * M * R) + 0.000289 * Math.sin(3 * M * R);
+    var lon = L0 + C;
+    var Om = 125.04 - 1934.136 * T;
+    return norm(lon - 0.00569 - 0.00478 * Math.sin(Om * R));
+  }
+
+  // ---- Moon (Meeus ch.47, longitude terms) tropical, with nutation ----
+  var MT = [
+    [0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],
+    [2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],
+    [0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],
+    [4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],
+    [2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],
+    [1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],
+    [2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],
+    [0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],
+    [4,-1,0,0,520],[1,0,-2,0,-487],[2,1,0,-2,-399],[0,0,2,-2,-381],[1,1,1,0,351],[3,0,-2,0,-340],
+    [4,0,-3,0,330],[2,-1,2,0,327],[0,2,1,0,-323],[1,1,-1,0,299],[2,0,3,0,294]
+  ];
+  function moonArgs(T) {
+    var T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+    return {
+      Lp: norm(218.3164477 + 481267.88123421 * T - 0.0015786 * T2 + T3 / 538841 - T4 / 65194000),
+      D: norm(297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868 - T4 / 113065000),
+      M: norm(357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000),
+      Mp: norm(134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699 - T4 / 14712000),
+      F: norm(93.2720950 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000 + T4 / 863310000)
+    };
+  }
+  function moonGeometric(T) {
+    var a = moonArgs(T), E = 1 - 0.002516 * T - 0.0000074 * T * T, s = 0;
+    for (var i = 0; i < MT.length; i++) {
+      var t = MT[i], e = Math.abs(t[1]) === 1 ? E : (Math.abs(t[1]) === 2 ? E * E : 1);
+      s += t[4] * e * Math.sin((t[0] * a.D + t[1] * a.M + t[2] * a.Mp + t[3] * a.F) * R);
+    }
+    var A1 = 119.75 + 131.849 * T, A2 = 53.09 + 479264.290 * T;
+    s += 3958 * Math.sin(A1 * R) + 1962 * Math.sin((a.Lp - a.F) * R) + 318 * Math.sin(A2 * R);
+    return norm(a.Lp + s / 1e6);
+  }
+  function moonTropical(T) { return norm(moonGeometric(T) + nutation(T).dpsi); }
+
+  // ---- Lunar node ----
+  function nodeTropical(T, kind) {
+    var Om = 125.0445479 - 1934.1362891 * T + 0.0020754 * T * T + T * T * T / 467441;
+    if (kind === 'true') {
+      var a = moonArgs(T);
+      Om += -1.4979 * Math.sin(2 * (a.D - a.F) * R) - 0.1500 * Math.sin(a.M * R) - 0.1226 * Math.sin(2 * a.D * R)
+          + 0.1176 * Math.sin(2 * a.F * R) - 0.0801 * Math.sin(2 * (a.Lp - a.F) * R);
+    }
+    return norm(Om);
+  }
+
+  // ---- Planets (JPL approximate elements, with rates per century) ----
+  // [a, da, e, de, I, dI, L, dL, wbar, dwbar, node, dnode]
+  var EL = {
+    mercury: [0.38709927,0.00000037,0.20563593,0.00001906,7.00497902,-0.00594749,252.25032350,149472.67411175,77.45779628,0.16047689,48.33076593,-0.12534081],
+    venus:   [0.72333566,0.00000390,0.00677672,-0.00004107,3.39467605,-0.00078890,181.97909950,58517.81538729,131.60246718,0.00268329,76.67984255,-0.27769418],
+    earth:   [1.00000261,0.00000562,0.01671123,-0.00004392,-0.00001531,-0.01294668,100.46457166,35999.37244981,102.93768193,0.32327364,0,0],
+    mars:    [1.52371034,0.00001847,0.09339410,0.00007882,1.84969142,-0.00813131,-4.55343205,19140.30268499,-23.94362959,0.44441088,49.55953891,-0.29257343],
+    jupiter: [5.20288700,-0.00011607,0.04838624,-0.00013253,1.30439695,-0.00183714,34.39644051,3034.74612775,14.72847983,0.21252668,100.47390909,0.20469106],
+    saturn:  [9.53667594,-0.00125060,0.05386179,-0.00050991,2.48599187,0.00193609,49.95424423,1222.49362201,92.59887831,-0.41897216,113.66242448,-0.28867794]
+  };
+  // long-term set with correction terms (3000BC-3000AD) for Jupiter and Saturn
+  var EL2 = {
+    jupiter: [5.20248019,-0.00002864,0.04853590,0.00018026,1.29861416,-0.00322699,34.33479152,3034.90371757,14.27495244,0.18199196,100.29282654,0.13024619,-0.00012452,0.06064060,-0.35635438,38.35125000],
+    saturn:  [9.54149883,-0.00003065,0.05550825,-0.00032044,2.49424102,0.00451969,50.07571329,1222.11494724,92.86136063,0.54179478,113.63998702,-0.25015002,0.00025899,-0.13434469,0.87320147,38.35125000]
+  };
+  var useLong = { jupiter: false, saturn: false };
+
+  function helio(name, T) {
+    var e = (useLong[name] && EL2[name]) ? EL2[name] : EL[name];
+    var a = e[0] + e[1] * T, ec = e[2] + e[3] * T, I = e[4] + e[5] * T, L = e[6] + e[7] * T, wb = e[8] + e[9] * T, Om = e[10] + e[11] * T;
+    var w = wb - Om, M = L - wb;
+    if (e.length > 12) M += e[12] * T * T + e[13] * Math.cos(e[15] * T * R) + e[14] * Math.sin(e[15] * T * R);
+    M = norm180(M) * R;
+    var E = M + ec * Math.sin(M);
+    for (var i = 0; i < 30; i++) {
+      var dE = (M - (E - ec * Math.sin(E))) / (1 - ec * Math.cos(E));
+      E += dE; if (Math.abs(dE) < 1e-12) break;
+    }
+    var xp = a * (Math.cos(E) - ec), yp = a * Math.sqrt(1 - ec * ec) * Math.sin(E);
+    var cw = Math.cos(w * R), sw = Math.sin(w * R), cO = Math.cos(Om * R), sO = Math.sin(Om * R), cI = Math.cos(I * R), sI = Math.sin(I * R);
+    return {
+      x: (cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp,
+      y: (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp,
+      z: (sw * sI) * xp + (cw * sI) * yp
+    };
+  }
+  // geocentric ecliptic longitude, J2000 equinox, with one light-time pass
+  function planetJ2000(name, T) {
+    var ea = helio('earth', T), p = helio(name, T), d;
+    for (var k = 0; k < 2; k++) {
+      d = Math.sqrt(Math.pow(p.x - ea.x, 2) + Math.pow(p.y - ea.y, 2) + Math.pow(p.z - ea.z, 2));
+      p = helio(name, T - d * 0.0057755183 / 36525);
+    }
+    return norm(Math.atan2(p.y - ea.y, p.x - ea.x) / R);
+  }
+
+  // ---- Sidereal longitudes ----
+  function siderealAll(jdUT, ayanKind, nodeKind) {
+    var T = (ttFromUT(jdUT) - 2451545) / 36525;
+    var nu = nutation(T), ay = ayanamsa(T, ayanKind), ay0 = AYAN0[ayanKind] || AYAN0.lahiri;
+    var out = {};
+    out.sun = norm(sunTropical(T) - ay);
+    out.moon = norm(moonTropical(T) - ay);
+    ['mars', 'mercury', 'jupiter', 'venus', 'saturn'].forEach(function (n) {
+      out[n] = norm(planetJ2000(n, T) - ay0 + nu.dpsi);
+    });
+    var node = nodeTropical(T, nodeKind || 'mean');
+    out.rahu = norm(node - ay);
+    out.ketu = norm(out.rahu + 180);
+    out._ayan = ay; out._T = T;
+    return out;
+  }
+
+  // ---- Ascendant ----
+  function gmst(jdUT) {
+    var T = (jdUT - 2451545) / 36525;
+    return norm(280.46061837 + 360.98564736629 * (jdUT - 2451545) + 0.000387933 * T * T - T * T * T / 38710000);
+  }
+  function ascendantTropical(jdUT, lat, lonEast) {
+    var T = (ttFromUT(jdUT) - 2451545) / 36525, nu = nutation(T);
+    var eps = meanObliquity(T) + nu.deps;
+    var th = norm(gmst(jdUT) + nu.dpsi * Math.cos(eps * R) + lonEast) * R;
+    var e = eps * R, ph = lat * R;
+    var asc = Math.atan2(Math.cos(th), -(Math.sin(th) * Math.cos(e) + Math.tan(ph) * Math.sin(e))) / R;
+    var mc = Math.atan2(Math.sin(th), Math.cos(th) * Math.cos(e)) / R;
+    return { asc: norm(asc), mc: norm(mc) };
+  }
+
+  // ---- Sunrise / sunset (local clock hours) ----
+  function sunRaDec(jdUT) {
+    var T = (ttFromUT(jdUT) - 2451545) / 36525, nu = nutation(T);
+    var lam = sunTropical(T), eps = (meanObliquity(T) + nu.deps) * R;
+    var ra = norm(Math.atan2(Math.cos(eps) * Math.sin(lam * R), Math.cos(lam * R)) / R);
+    var dec = Math.asin(Math.sin(eps) * Math.sin(lam * R)) / R;
+    return { ra: ra, dec: dec };
+  }
+  function riseSet(Y, M, D, lat, lonEast, off) {
+    var jd0 = julday(Y, M, D, 0) - off / 24;       // local midnight in UT
+    var tr = jd0 + 0.5 - lonEast / 360 - off / 24 + off / 24; // rough local noon in UT
+    tr = jd0 + (12 - 0) / 24 - (lonEast / 15 - off) / 24;
+    for (var i = 0; i < 4; i++) {
+      var s = sunRaDec(tr), H = norm180(gmst(tr) + lonEast - s.ra);
+      tr -= H / 360;
+    }
+    var h0 = -0.8333, rise = tr - 0.25, set = tr + 0.25, res = {};
+    function hourAngle(t) {
+      var s = sunRaDec(t), c = (Math.sin(h0 * R) - Math.sin(lat * R) * Math.sin(s.dec * R)) / (Math.cos(lat * R) * Math.cos(s.dec * R));
+      if (c > 1) return 0; if (c < -1) return 180; return Math.acos(c) / R;
+    }
+    for (var j = 0; j < 4; j++) { var H0 = hourAngle(rise); rise = tr - H0 / 360; }
+    for (var k = 0; k < 4; k++) { var H1 = hourAngle(set); set = tr + H1 / 360; }
+    return { rise: (rise - jd0) * 24, set: (set - jd0) * 24, noon: (tr - jd0) * 24, jd0: jd0 };
+  }
+
+  function meanL(name, T) { var e = EL[name]; return norm(e[6] + e[7] * T); }
+  return {
+    meanL: meanL,
+    R: R, norm: norm, norm180: norm180, julday: julday, calendar: calendar, weekday: weekday, deltaT: deltaT, ttFromUT: ttFromUT,
+    nutation: nutation, meanObliquity: meanObliquity, ayanamsa: ayanamsa, AYAN0: AYAN0,
+    sunTropical: sunTropical, moonTropical: moonTropical, moonGeometric: moonGeometric, nodeTropical: nodeTropical,
+    planetJ2000: planetJ2000, siderealAll: siderealAll, gmst: gmst, ascendantTropical: ascendantTropical, riseSet: riseSet,
+    useLong: useLong
+  };
+})();
+if (typeof module !== 'undefined') module.exports = JY;
+
+var JC = (function (JY) {
+  var G = ['sun','moon','mars','mercury','jupiter','venus','saturn','rahu','ketu'];
+  var GN = { sun:'රවි', moon:'චන්ද්‍ර', mars:'කුජ', mercury:'බුධ', jupiter:'ගුරු', venus:'සිකුරු', saturn:'ශනි', rahu:'රාහු', ketu:'කේතු' };
+  var GS = { sun:'ර', moon:'ච', mars:'කු', mercury:'බු', jupiter:'ගු', venus:'සි', saturn:'ශ', rahu:'රා', ketu:'කේ' };
+  var SIGN = ['මේෂ','වෘෂභ','මිථුන','කටක','සිංහ','කන්‍යා','තුලා','වෘශ්චික','ධනු','මකර','කුම්භ','මීන'];
+  var SLORD = ['mars','venus','mercury','moon','sun','mercury','venus','mars','jupiter','saturn','saturn','jupiter'];
+  var NAK = ['අස්විද','බෙරණ','කැති','රෙහෙණ','මුවසිරස','අද','පුනාවස','පුස','අස්ලිය','මා','පුවපල්','උත්තරපල්','හත','සිත','සා','විසා','අනුර','දෙට','මුල','පුවසල','උත්තරසල','සුවණ','දෙනට','සියාවස','පුවපුටුප','උත්තරපුටුප','රේවතී'];
+  var DL = ['ketu','venus','sun','moon','mars','rahu','jupiter','saturn','mercury'];
+  var DY = { ketu:7, venus:20, sun:6, moon:10, mars:7, rahu:18, jupiter:16, saturn:19, mercury:17 };
+  var VARA = ['ඉරිදා','සඳුදා','අඟහරුවාදා','බදාදා','බ්‍රහස්පතින්දා','සිකුරාදා','සෙනසුරාදා'];
+  var TITHI = ['පඩිවා','දුතිය','තුතිය','චතුර්ථී','පංචමී','ෂෂ්ඨී','සප්තමී','අෂ්ටමී','නවමී','දශමී','ඒකාදශී','ද්වාදශී','ත්‍රයෝදශී','චතුර්දශී'];
+  var YOGA = ['විෂ්කම්භ','ප්‍රීති','ආයුෂ්මාන්','සෞභාග්‍ය','ශෝභන','අතිගණ්ඩ','සුකර්ම','ධෘති','ශූල','ගණ්ඩ','වෘද්ධි','ධ්‍රැව','ව්‍යාඝාත','හර්ෂණ','වජ්‍ර','සිද්ධි','ව්‍යතීපාත','වරීයාන්','පරිඝ','ශිව','සිද්ධ','සාධ්‍ය','ශුභ','ශුක්ල','බ්‍රහ්ම','ඉන්ද්‍ර','වෛධෘති'];
+  var KARANA7 = ['බව','බාලව','කෞලව','තෛතිල','ගරජ','වණිජ','විෂ්ටි (භද්‍රා)'];
+  var GANA = ['D','M','R','D','M','M','D','D','R','R','M','M','D','R','D','R','D','R','R','M','M','D','R','R','M','M','D'];
+  var GANAN = { D:'දේව', M:'මනුෂ්‍ය', R:'රාක්ෂස' };
+  var MOOLA = [0, 8, 9, 17, 18, 26];
+
+  var EXALT = { sun:[0,10], moon:[1,3], mars:[9,28], mercury:[5,15], jupiter:[3,5], venus:[11,27], saturn:[6,20] };
+  var OWN = { sun:[4], moon:[3], mars:[0,7], mercury:[2,5], jupiter:[8,11], venus:[1,6], saturn:[9,10] };
+  var MOOLT = { sun:[4,0,20], moon:[1,3,30], mars:[0,0,12], mercury:[5,15,20], jupiter:[8,0,10], venus:[6,0,15], saturn:[10,0,20] };
+  var FRIEND = {
+    sun:{f:['moon','mars','jupiter'], e:['venus','saturn']},
+    moon:{f:['sun','mercury'], e:[]},
+    mars:{f:['sun','moon','jupiter'], e:['mercury']},
+    mercury:{f:['sun','venus'], e:['moon']},
+    jupiter:{f:['sun','moon','mars'], e:['mercury','venus']},
+    venus:{f:['mercury','saturn'], e:['sun','moon']},
+    saturn:{f:['mercury','venus'], e:['sun','moon','mars']}
+  };
+  var COMB = { moon:12, mars:17, mercury:14, jupiter:11, venus:10, saturn:15 };
+
+  function dignity(g, sign, deg) {
+    if (g === 'rahu' || g === 'ketu') return '';
+    var ex = EXALT[g];
+    if (sign === ex[0]) return 'උච්ච';
+    if (sign === (ex[0] + 6) % 12) return 'නීච';
+    var mt = MOOLT[g];
+    if (sign === mt[0] && deg >= mt[1] && deg < mt[2]) return 'මූලත්‍රිකෝණ';
+    if (OWN[g].indexOf(sign) >= 0) return 'ස්වක්ෂේත්‍ර';
+    var lord = SLORD[sign], fr = FRIEND[g];
+    if (fr.f.indexOf(lord) >= 0) return 'මිත්‍ර ක්ෂේත්‍ර';
+    if (fr.e.indexOf(lord) >= 0) return 'ශත්‍රැ ක්ෂේත්‍ර';
+    return 'සම ක්ෂේත්‍ර';
+  }
+
+  function dms(x) {
+    var d = Math.floor(x), m = Math.floor((x - d) * 60), s = Math.round(((x - d) * 60 - m) * 60);
+    if (s === 60) { s = 0; m++; } if (m === 60) { m = 0; d++; }
+    return d + '°' + (m < 10 ? '0' : '') + m + '′' + (s < 10 ? '0' : '') + s + '″';
+  }
+
+  function vargaSign(lon, kind) {
+    var s = Math.floor(lon / 30), d = lon - s * 30, odd = (s % 2 === 0), k;
+    switch (kind) {
+      case 'D1': return s;
+      case 'D3': k = Math.floor(d / 10); return (s + 4 * k) % 12;
+      case 'D4': k = Math.floor(d / 7.5); return (s + 3 * k) % 12;
+      case 'D7': k = Math.floor(d / (30 / 7)); return odd ? (s + k) % 12 : (s + 6 + k) % 12;
+      case 'D9': return Math.floor(lon * 9 / 30) % 12;
+      case 'D10': k = Math.floor(d / 3); return odd ? (s + k) % 12 : (s + 8 + k) % 12;
+      case 'D12': k = Math.floor(d / 2.5); return (s + k) % 12;
+    }
+    return s;
+  }
+
+  function dashaTree(moonLon, jdBirth) {
+    var nl = 40 / 3, n = Math.floor(moonLon / nl), frac = (moonLon - n * nl) / nl, i0 = n % 9, YR = 365.25;
+    var t = jdBirth - frac * DY[DL[i0]] * YR, out = [];
+    for (var i = 0; i < 9; i++) {
+      var lord = DL[(i0 + i) % 9], len = DY[lord] * YR;
+      out.push({ lord: lord, start: t, end: t + len, years: DY[lord] });
+      t += len;
+    }
+    return { list: out, balanceYears: (1 - frac) * DY[DL[i0]], firstLord: DL[i0] };
+  }
+  function subPeriods(lord, start, lenDays) {
+    var i0 = DL.indexOf(lord), t = start, out = [];
+    for (var i = 0; i < 9; i++) {
+      var l = DL[(i0 + i) % 9], d = lenDays * DY[l] / 120;
+      out.push({ lord: l, start: t, end: t + d }); t += d;
+    }
+    return out;
+  }
+
+  function aspectOffsets(g) {
+    if (g === 'mars') return [4, 7, 8];
+    if (g === 'jupiter' || g === 'rahu' || g === 'ketu') return [5, 7, 9];
+    if (g === 'saturn') return [3, 7, 10];
+    return [7];
+  }
+
+  function lonAt(jd, o) { return JY.siderealAll(jd, o.ayan, o.node); }
+
+  function endTime(valFn, unit, jd) {
+    var v = valFn(jd), target = (Math.floor(v / unit + 1e-9) + 1) * unit, a = jd, b = jd + 2;
+    var g = function (t) { return JY.norm180(valFn(t) - target); };
+    for (var i = 0; i < 40; i++) { var m = (a + b) / 2; if (g(m) < 0) a = m; else b = m; }
+    return (a + b) / 2;
+  }
+
+  function panchanga(jd, o, vara) {
+    var sm = function (t) { var s = lonAt(t, o); return s; };
+    var s = sm(jd), el = JY.norm(s.moon - s.sun);
+    var tn = Math.floor(el / 12), tithiNo = tn + 1, paksha = tn < 15 ? 'පූර්ව පක්ෂ (වැඩෙන)' : 'අපර පක්ෂ (ගිලිහෙන)';
+    var tName = tithiNo === 15 ? 'පුර පසළොස්වක' : (tithiNo === 30 ? 'අමාවක' : TITHI[(tithiNo - 1) % 15]);
+    var kn = Math.floor(el / 6), kName;
+    if (kn === 0) kName = 'කිංස්තුඝ්න'; else if (kn === 57) kName = 'ශකුනි'; else if (kn === 58) kName = 'චතුෂ්පාද'; else if (kn === 59) kName = 'නාග'; else kName = KARANA7[(kn - 1) % 7];
+    var ysum = JY.norm(s.moon + s.sun), yn = Math.floor(ysum / (40 / 3));
+    var nn = Math.floor(s.moon / (40 / 3));
+    var el2 = function (t) { var x = sm(t); return JY.norm(x.moon - x.sun); };
+    var ys2 = function (t) { var x = sm(t); return JY.norm(x.moon + x.sun); };
+    var mo2 = function (t) { return sm(t).moon; };
+    return {
+      tithi: { no: tithiNo, name: tName, paksha: paksha, end: endTime(el2, 12, jd) },
+      karana: { name: kName, end: endTime(el2, 6, jd) },
+      yoga: { name: YOGA[yn % 27], end: endTime(ys2, 40 / 3, jd) },
+      nakshatra: { name: NAK[nn % 27], end: endTime(mo2, 40 / 3, jd) },
+      elongation: el
+    };
+  }
+
+  function compute(o) {
+    var hrs = o.h + o.mi / 60 + (o.s || 0) / 3600;
+    var jd = JY.julday(o.Y, o.M, o.D, hrs - o.off);
+    var s = lonAt(jd, o), sp = {}, sa = lonAt(jd + 0.25, o), sb = lonAt(jd - 0.25, o);
+    var asc = JY.ascendantTropical(jd, o.lat, o.lon);
+    var ayan = s._ayan, lagLon = JY.norm(asc.asc - ayan), lagSign = Math.floor(lagLon / 30);
+    var gr = G.map(function (g) {
+      var lon = s[g], sign = Math.floor(lon / 30), deg = lon - sign * 30, speed = JY.norm180(sa[g] - sb[g]) * 2;
+      var nak = Math.floor(lon / (40 / 3)), pada = Math.floor((lon - nak * 40 / 3) / (10 / 3)) + 1;
+      var retro = (g === 'rahu' || g === 'ketu') ? true : (g === 'sun' || g === 'moon') ? false : speed < 0;
+      var item = { id: g, name: GN[g], short: GS[g], lon: lon, sign: sign, deg: deg, speed: speed, retro: retro, nak: nak, nakName: NAK[nak], pada: pada,
+        nakLord: DL[nak % 9], house: (sign - lagSign + 12) % 12 + 1, dignity: dignity(g, sign, deg), combust: false, navamsa: vargaSign(lon, 'D9') };
+      if (COMB[g]) {
+        var orb = COMB[g]; if (g === 'mercury' && retro) orb = 12; if (g === 'venus' && retro) orb = 8;
+        var dist = Math.abs(JY.norm180(lon - s.sun)); item.sunDist = dist; item.combust = dist < orb;
+      }
+      return item;
+    });
+    var by = {}; gr.forEach(function (p) { by[p.id] = p; });
+    var lag = { lon: lagLon, sign: lagSign, deg: lagLon - lagSign * 30, nak: Math.floor(lagLon / (40 / 3)), navamsa: vargaSign(lagLon, 'D9') };
+    lag.nakName = NAK[lag.nak]; lag.pada = Math.floor((lagLon - lag.nak * 40 / 3) / (10 / 3)) + 1;
+    lag.mc = JY.norm(asc.mc - ayan);
+
+    // sunrise rule for weekday
+    var rs = JY.riseSet(o.Y, o.M, o.D, o.lat, o.lon, o.off);
+    var civilJD = JY.julday(o.Y, o.M, o.D, 12);
+    var wd = (Math.floor(civilJD + 1.5)) % 7, before = hrs < rs.rise;
+    var varaIdx = before ? (wd + 6) % 7 : wd;
+    var pj = panchanga(jd, o, varaIdx);
+    var dayLen = rs.set - rs.rise, part = dayLen / 8, rp = [8, 2, 7, 5, 6, 4, 3][varaIdx];
+    var rahuK = { from: rs.rise + (rp - 1) * part, to: rs.rise + rp * part };
+    // if before sunrise the previous-day sunrise rule is approximate for rahu kalaya; note in UI
+
+    // Aspects (graha drishti), by house number
+    var asp = {}; for (var h = 1; h <= 12; h++) asp[h] = [];
+    gr.forEach(function (p) { aspectOffsets(p.id).forEach(function (off) { var th = (p.house - 1 + off - 1) % 12 + 1; if (off !== 1) asp[th].push(p.id); }); });
+
+    // Karakas
+    var ck = gr.filter(function (p) { return p.id !== 'rahu' && p.id !== 'ketu'; }).slice().sort(function (a, b) { return b.deg - a.deg; });
+    var ckNames = ['ආත්මකාරක', 'අමාත්‍යකාරක', 'භ්‍රාතෘකාරක', 'මාතෘකාරක', 'පුත්‍රකාරක', 'ඥාතිකාරක', 'දාරකාරක'];
+    var karakas = ck.map(function (p, i) { return { role: ckNames[i], g: p.id }; });
+
+    // Yogas
+    var yogas = [];
+    var moon = by.moon, jup = by.jupiter, mer = by.mercury, sun = by.sun, mars = by.mars;
+    function kendraFrom(a, b) { var d = (b.sign - a.sign + 12) % 12; return d === 0 || d === 3 || d === 6 || d === 9; }
+    if (kendraFrom(moon, jup)) yogas.push({ name: 'ගජකේසරී යෝගය', text: 'චන්ද්‍රයාගෙන් කේන්ද්‍රයක (1, 4, 7, 10) ගුරු සිටී. කීර්තිය, බුද්ධිය, ගෞරවය ලබා දෙන යෝගයක් ලෙස සැලකේ.' });
+    if (sun.sign === mer.sign) yogas.push({ name: 'බුධාදිත්‍ය යෝගය', text: 'රවි සහ බුධ එකම රාශියක සිටී. බුද්ධිය සහ දක්ෂතාව දක්වන යෝගයකි.' + (mer.combust ? ' (බුධ අස්තංගත බැවින් ශක්තිය අඩුවේ.)' : '') });
+    if (moon.sign === mars.sign) yogas.push({ name: 'චන්ද්‍ර-මංගල යෝගය', text: 'චන්ද්‍ර සහ කුජ එකම රාශියක සිටී. ධන ඉපැයීමේ උත්සාහය දක්වයි.' });
+    var pm = { mars:['රුචක','කුජ'], mercury:['භද්‍ර','බුධ'], jupiter:['හංස','ගුරු'], venus:['මාලව්‍ය','සිකුරු'], saturn:['ශශ','ශනි'] };
+    Object.keys(pm).forEach(function (g) {
+      var p = by[g], dg = p.dignity;
+      var strong = dg === 'උච්ච' || dg === 'ස්වක්ෂේත්‍ර' || dg === 'මූලත්‍රිකෝණ';
+      var kend = [1, 4, 7, 10].indexOf(p.house) >= 0;
+      if (strong && kend) yogas.push({ name: pm[g][0] + ' යෝගය (පඤ්ච මහාපුරුෂ)', text: pm[g][1] + ' ග්‍රහයා ' + dg + ' බලයෙන් ලග්නයෙන් ' + p.house + ' වන කේන්ද්‍රයේ සිටී.' });
+    });
+    // Kemadruma
+    var others = gr.filter(function (p) { return ['sun', 'rahu', 'ketu', 'moon'].indexOf(p.id) < 0; });
+    var adj = others.some(function (p) { var d = (p.sign - moon.sign + 12) % 12; return d === 0 || d === 1 || d === 11; });
+    if (!adj) {
+      var cancel = others.some(function (p) { var d = (p.sign - moon.sign + 12) % 12; return d === 3 || d === 6 || d === 9; }) || others.some(function (p) { return [1,4,7,10].indexOf(p.house) >= 0; });
+      yogas.push({ name: 'කේමද්‍රැම යෝගය' + (cancel ? ' (භංගයක් ඇත)' : ''), text: 'චන්ද්‍රයාට අසල 2 වන/12 වන රාශිවල හෝ චන්ද්‍රයා සමඟ (රවි, රාහු, කේතු හැර) ග්‍රහයෙක් නැත.' + (cancel ? ' කේන්ද්‍ර ස්ථානවල ග්‍රහයින් සිටීම නිසා මෙහි බලපෑම අඩු වන බව සම්ප්‍රදාය පවසයි.' : '') });
+    }
+    // Kuja dosha
+    var kd = [1, 2, 4, 7, 8, 12];
+    var fromLag = kd.indexOf(mars.house) >= 0;
+    var fromMoon = kd.indexOf((mars.sign - moon.sign + 12) % 12 + 1) >= 0;
+    var fromVen = kd.indexOf((mars.sign - by.venus.sign + 12) % 12 + 1) >= 0;
+    var kuja = { lagna: fromLag, moon: fromMoon, venus: fromVen, house: mars.house };
+
+    var chartInfo = {
+      gana: GANAN[GANA[moon.nak]], moola: MOOLA.indexOf(moon.nak) >= 0,
+      rasiLord: SLORD[moon.sign], lagLord: SLORD[lag.sign], nakLord: DL[moon.nak % 9]
+    };
+
+    return {
+      input: o, jd: jd, ayan: ayan, grahas: gr, by: by, lagna: lag, sunrise: rs.rise, sunset: rs.set, rahuKala: rahuK,
+      rs: rs, hrs: hrs, vara: VARA[varaIdx], varaIdx: varaIdx, beforeSunrise: before, panchanga: pj, aspects: asp, karakas: karakas, yogas: yogas, kuja: kuja,
+      info: chartInfo, dasha: dashaTree(moon.lon, jd)
+    };
+  }
+
+  function sadeSati(natalMoonSign, jdNow, o) {
+    var s = lonAt(jdNow, o), sat = Math.floor(s.saturn / 30), d = (sat - natalMoonSign + 12) % 12, st = null;
+    if (d === 11) st = 'සාඩේසාතිය - ආරම්භක අවධිය (ශනි චන්ද්‍රයාගේ 12 වන රාශියේ)';
+    else if (d === 0) st = 'සාඩේසාතිය - මධ්‍ය අවධිය (ශනි චන්ද්‍ර රාශියේම)';
+    else if (d === 1) st = 'සාඩේසාතිය - අවසාන අවධිය (ශනි චන්ද්‍රයාගේ 2 වන රාශියේ)';
+    else if (d === 7) st = 'අෂ්ටම ශනි (චන්ද්‍රයාගෙන් 8 වන රාශියේ ශනි)';
+    else if (d === 3) st = 'කණ්ටක ශනි (චන්ද්‍රයාගෙන් 4 වන රාශියේ ශනි)';
+    return { now: s, status: st, saturnSign: sat };
+  }
+
+
+  // ================= Ashtakavarga =================
+  var AV = {
+    sun:     { sun:[1,2,4,7,8,9,10,11], moon:[3,6,10,11], mars:[1,2,4,7,8,9,10,11], mercury:[3,5,6,9,10,11,12], jupiter:[5,6,9,11], venus:[6,7,12], saturn:[1,2,4,7,8,9,10,11], lagna:[3,4,6,10,11,12] },
+    moon:    { sun:[3,6,7,8,10,11], moon:[1,3,6,7,10,11], mars:[2,3,5,6,9,10,11], mercury:[1,3,4,5,7,8,10,11], jupiter:[1,4,7,8,10,11,12], venus:[3,4,5,7,9,10,11], saturn:[3,5,6,11], lagna:[3,6,10,11] },
+    mars:    { sun:[3,5,6,10,11], moon:[3,6,11], mars:[1,2,4,7,8,10,11], mercury:[3,5,6,11], jupiter:[6,10,11,12], venus:[6,8,11,12], saturn:[1,4,7,8,9,10,11], lagna:[1,3,6,10,11] },
+    mercury: { sun:[5,6,9,11,12], moon:[2,4,6,8,10,11], mars:[1,2,4,7,8,9,10,11], mercury:[1,3,5,6,9,10,11,12], jupiter:[6,8,11,12], venus:[1,2,3,4,5,8,9,11], saturn:[1,2,4,7,8,9,10,11], lagna:[1,2,4,6,8,10,11] },
+    jupiter: { sun:[1,2,3,4,7,8,9,10,11], moon:[2,5,7,9,11], mars:[1,2,4,7,8,10,11], mercury:[1,2,4,5,6,9,10,11], jupiter:[1,2,3,4,7,8,10,11], venus:[2,5,6,9,10,11], saturn:[3,5,6,12], lagna:[1,2,4,5,6,7,9,10,11] },
+    venus:   { sun:[8,11,12], moon:[1,2,3,4,5,8,9,11,12], mars:[3,5,6,9,11,12], mercury:[3,5,6,9,11], jupiter:[5,8,9,10,11], venus:[1,2,3,4,5,8,9,10,11], saturn:[3,4,5,8,9,10,11], lagna:[1,2,3,4,5,8,9,11] },
+    saturn:  { sun:[1,2,4,7,8,10,11], moon:[3,6,11], mars:[3,5,6,10,11,12], mercury:[6,8,9,10,11,12], jupiter:[5,6,11,12], venus:[6,11,12], saturn:[3,5,6,11], lagna:[1,3,4,6,10,11] }
+  };
+  var AV7 = ['sun','moon','mars','mercury','jupiter','venus','saturn'];
+  function ashtakavarga(c) {
+    var src = {}; AV7.forEach(function (g) { src[g] = c.by[g].sign; }); src.lagna = c.lagna.sign;
+    var bav = {}, tot = {}, sav = [0,0,0,0,0,0,0,0,0,0,0,0], grand = 0;
+    AV7.forEach(function (p) {
+      var row = [0,0,0,0,0,0,0,0,0,0,0,0];
+      Object.keys(AV[p]).forEach(function (k) { AV[p][k].forEach(function (h) { row[(src[k] + h - 1) % 12]++; }); });
+      bav[p] = row; tot[p] = row.reduce(function (a, b) { return a + b; }, 0); grand += tot[p];
+      row.forEach(function (v, i) { sav[i] += v; });
+    });
+    return { bav: bav, tot: tot, sav: sav, grand: grand };
+  }
+
+  // ================= Shadbala =================
+  var WDL = ['sun','moon','mars','mercury','jupiter','venus','saturn'];
+  var CHALD = ['sun','venus','mercury','moon','saturn','jupiter','mars'];
+  var DEBIL = { sun:190, moon:213, mars:118, mercury:345, jupiter:275, venus:177, saturn:20 };
+  var NAISA = { sun:60, moon:51.43, venus:42.85, jupiter:34.28, mercury:25.71, mars:17.14, saturn:8.57 };
+  var REQ = { sun:390, moon:360, mars:300, mercury:420, jupiter:390, venus:330, saturn:300 };
+  var BENEFIC = { mercury:1, jupiter:1, venus:1 };
+  function natRel(p, q) { var f = FRIEND[p]; return f.f.indexOf(q) >= 0 ? 'f' : (f.e.indexOf(q) >= 0 ? 'e' : 'n'); }
+  function compoundPts(p, q, sp, sq) {
+    var h = ((sq - sp + 12) % 12) + 1, t = [2,3,4,10,11,12].indexOf(h) >= 0 ? 'f' : 'e';
+    return { ff:22.5, nf:15, ef:7.5, fe:7.5, ne:3.75, ee:1.875 }[natRel(p, q) + t];
+  }
+  function trimsamsaLord(sign, deg) {
+    var odd = sign % 2 === 0;
+    if (odd) return deg < 5 ? 'mars' : deg < 10 ? 'saturn' : deg < 18 ? 'jupiter' : deg < 25 ? 'mercury' : 'venus';
+    return deg < 5 ? 'venus' : deg < 12 ? 'mercury' : deg < 20 ? 'jupiter' : deg < 25 ? 'saturn' : 'mars';
+  }
+  function sunTimes(Y, M, D, o) { var r = JY.riseSet(Y, M, D, o.lat, o.lon, o.off); return { rise: r.jd0 + r.rise / 24, set: r.jd0 + r.set / 24 }; }
+  function addDays(Y, M, D, n) { var x = JY.calendar(JY.julday(Y, M, D, 12) + n); return [x.Y, x.M, Math.floor(x.D)]; }
+  function sunSid(t, o) { var T = (JY.ttFromUT(t) - 2451545) / 36525; return JY.norm(JY.sunTropical(T) - JY.ayanamsa(T, o.ayan)); }
+  function lastIngress(t, boundary, o) {
+    var lon = JY.norm(sunSid(t, o) - boundary), x = t - lon / 0.9856;
+    for (var i = 0; i < 8; i++) x -= JY.norm180(sunSid(x, o) - boundary) / 0.9856;
+    return x;
+  }
+  function weekdayOf(t, off) { return (Math.floor(t + off / 24 + 0.5) + 1) % 7; }
+  function aspVal(a, d) {
+    var v;
+    if (d < 30) v = 0; else if (d < 60) v = (d - 30) / 2; else if (d < 90) v = d - 45; else if (d < 120) v = 30 + (120 - d) / 2;
+    else if (d < 150) v = 150 - d; else if (d < 180) v = (d - 150) * 2; else if (d <= 300) v = (300 - d) / 2; else v = 0;
+    if (a === 'mars' && ((d >= 90 && d < 120) || (d >= 210 && d < 240))) v = 60;
+    if (a === 'jupiter' && ((d >= 120 && d < 150) || (d >= 240 && d < 270))) v = 60;
+    if (a === 'saturn' && ((d >= 60 && d < 90) || (d >= 270 && d < 300))) v = 60;
+    return v;
+  }
+  function shadbala(c) {
+    var o = c.input, t = c.jd, by = c.by, lag = c.lagna, ay = c.ayan, out = {}, T = (JY.ttFromUT(t) - 2451545) / 36525;
+    // day/night frame for hora, tribhaga
+    var td = sunTimes(o.Y, o.M, o.D, o), S0, Ss, S1;
+    if (t < td.rise) { var pv = addDays(o.Y, o.M, o.D, -1), pd = sunTimes(pv[0], pv[1], pv[2], o); S0 = pd.rise; Ss = pd.set; S1 = td.rise; }
+    else { var nx = addDays(o.Y, o.M, o.D, 1), nd = sunTimes(nx[0], nx[1], nx[2], o); S0 = td.rise; Ss = td.set; S1 = nd.rise; }
+    var isDay = t >= S0 && t < Ss, horaIdx = isDay ? Math.floor((t - S0) / (Ss - S0) * 12) : 12 + Math.floor((t - Ss) / (S1 - Ss) * 12);
+    horaIdx = Math.max(0, Math.min(23, horaIdx));
+    var horaLord = CHALD[(CHALD.indexOf(WDL[c.varaIdx]) + horaIdx) % 7];
+    var third = isDay ? Math.floor(3 * (t - S0) / (Ss - S0)) : Math.floor(3 * (t - Ss) / (S1 - Ss)); third = Math.max(0, Math.min(2, third));
+    var tribLord = isDay ? ['mercury', 'sun', 'saturn'][third] : ['moon', 'venus', 'mars'][third];
+    var abdaLord = WDL[weekdayOf(lastIngress(t, 0, o), o.off)];
+    var sunB = Math.floor(by.sun.lon / 30) * 30, masaLord = WDL[weekdayOf(lastIngress(t, sunB, o), o.off)];
+    var noonH = c.rs.noon, dN = Math.abs(((c.hrs - noonH + 36) % 24) - 12);
+    var elong = Math.abs(JY.norm180(by.moon.lon - by.sun.lon)), waxing = JY.norm(by.moon.lon - by.sun.lon) < 180;
+    var madhyaSun = JY.norm(JY.meanL('earth', T) + 180);
+    var dig = { jupiter: lag.lon, mercury: lag.lon, sun: lag.mc, mars: lag.mc, saturn: JY.norm(lag.lon + 180), moon: JY.norm(lag.mc + 180), venus: JY.norm(lag.mc + 180) };
+    AV7.forEach(function (g) {
+      var p = by[g], r = { id: g }, sgn = p.sign;
+      // Sthana
+      var uch = Math.abs(JY.norm180(p.lon - DEBIL[g])) / 3;
+      var vg = [];
+      vg.push([sgn, SLORD[sgn]]);
+      var odd = sgn % 2 === 0, hl = p.deg < 15 ? (odd ? 'sun' : 'moon') : (odd ? 'moon' : 'sun'); vg.push([null, hl]);
+      vg.push([JC_V(p.lon, 'D3'), null]); vg.push([JC_V(p.lon, 'D7'), null]); vg.push([JC_V(p.lon, 'D9'), null]); vg.push([JC_V(p.lon, 'D12'), null]);
+      vg.push([null, trimsamsaLord(sgn, p.deg)]);
+      var sapta = 0;
+      vg.forEach(function (v, i) {
+        var lord = v[1] || SLORD[v[0]], pts;
+        if (lord === g) pts = (i === 0 && p.dignity === 'මූලත්‍රිකෝණ') ? 45 : 30; else pts = compoundPts(g, lord, sgn, by[lord].sign);
+        sapta += pts;
+      });
+      var female = g === 'moon' || g === 'venus', navSign = JC_V(p.lon, 'D9');
+      var oja = ((female ? sgn % 2 === 1 : sgn % 2 === 0) ? 15 : 0) + ((female ? navSign % 2 === 1 : navSign % 2 === 0) ? 15 : 0);
+      var kend = [1,4,7,10].indexOf(p.house) >= 0 ? 60 : ([2,5,8,11].indexOf(p.house) >= 0 ? 30 : 15);
+      var dk = Math.floor(p.deg / 10), drek = ((g === 'sun' || g === 'mars' || g === 'jupiter') && dk === 0) || ((g === 'mercury' || g === 'saturn') && dk === 1) || (female && dk === 2) ? 15 : 0;
+      r.sthana = { uchcha: uch, sapta: sapta, oja: oja, kendra: kend, drek: drek, total: uch + sapta + oja + kend + drek };
+      // Dig
+      r.dig = (180 - Math.abs(JY.norm180(p.lon - dig[g]))) / 3;
+      // Kala
+      var diurnal = g === 'sun' || g === 'jupiter' || g === 'venus', nata = g === 'mercury' ? 60 : (diurnal ? 60 - 5 * dN : 5 * dN);
+      var pak = (g === 'sun' || g === 'mars' || g === 'saturn') ? 60 - elong / 3 : elong / 3, pakUsed = g === 'moon' ? pak * 2 : pak;
+      var trib = (g === 'jupiter' || tribLord === g) ? 60 : 0;
+      var abda = abdaLord === g ? 15 : 0, masa = masaLord === g ? 30 : 0, vara = WDL[c.varaIdx] === g ? 45 : 0, hora = horaLord === g ? 60 : 0;
+      var tropLon = p.lon + ay, dec = Math.asin(Math.sin(23.4393 * JY.R) * Math.sin(tropLon * JY.R)) / JY.R;
+      var north = (24 + dec) / 48 * 60, south = (24 - dec) / 48 * 60;
+      var ayana = (g === 'moon' || g === 'saturn') ? south : north; var ayanaUsed = g === 'sun' ? ayana * 2 : ayana;
+      ayana = Math.max(0, Math.min(60, ayana)); ayanaUsed = g === 'sun' ? ayana * 2 : ayana;
+      r.kala = { nata: nata, paksha: pakUsed, tribhaga: trib, abda: abda, masa: masa, vara: vara, hora: hora, ayana: ayanaUsed, yuddha: 0 };
+      r.kala.total = nata + pakUsed + trib + abda + masa + vara + hora + ayanaUsed;
+      // Cheshta
+      var ch;
+      if (g === 'sun') ch = ayana; else if (g === 'moon') ch = pak;
+      else {
+        var tr = JY.planetJ2000(g, T), inner = g === 'mercury' || g === 'venus', mad = inner ? madhyaSun : JY.meanL(g, T), sig = inner ? JY.meanL(g, T) : madhyaSun;
+        var avg = mad + JY.norm180(tr - mad) / 2; ch = Math.abs(JY.norm180(sig - avg)) / 3;
+      }
+      r.cheshta = ch; r.nais = NAISA[g];
+      r.ishta = Math.sqrt(uch * ch); r.kashta = Math.sqrt(Math.max(0, (60 - uch)) * Math.max(0, (60 - ch)));
+      out[g] = r;
+    });
+    // Drik
+    AV7.forEach(function (g) {
+      var sum = 0;
+      AV7.forEach(function (a) {
+        if (a === g) return;
+        var d = JY.norm(by[g].lon - by[a].lon), v = aspVal(a, d), ben = BENEFIC[a] || (a === 'moon' && waxing);
+        sum += ben ? v : -v;
+      });
+      out[g].drik = sum / 4;
+      var r = out[g]; r.total = r.sthana.total + r.dig + r.kala.total + r.cheshta + r.nais + r.drik;
+      r.rupas = r.total / 60; r.req = REQ[g] / 60; r.ratio = r.total / REQ[g];
+    });
+    var order = AV7.slice().sort(function (a, b) { return out[b].ratio - out[a].ratio; });
+    order.forEach(function (g, i) { out[g].rank = i + 1; });
+    return { by: out, info: { horaLord: horaLord, tribLord: tribLord, abdaLord: abdaLord, masaLord: masaLord, isDay: isDay } };
+  }
+  function JC_V(lon, k) { return vargaSign(lon, k); }
+
+  // ================= Porondam =================
+  var YONI = ['horse','elephant','sheep','serpent','serpent','dog','cat','sheep','cat','rat','rat','cow','buffalo','tiger','buffalo','tiger','deer','deer','dog','monkey','mongoose','monkey','lion','horse','lion','cow','elephant'];
+  var YONI_N = { horse:'අශ්ව', elephant:'ඇත්', sheep:'එළු', serpent:'සර්ප', dog:'බලු', cat:'බළල්', rat:'මීයා', cow:'ගව', buffalo:'මී හරක්', tiger:'ව්‍යාඝ්‍ර', deer:'මුවා', monkey:'වඳුරු', mongoose:'මුගටි', lion:'සිංහ' };
+  var YONI_ENEMY = [['cow','tiger'],['elephant','lion'],['horse','buffalo'],['dog','deer'],['serpent','mongoose'],['monkey','sheep'],['cat','rat']];
+  var RAJJU = ['පාද','කටි (ඉණ)','නාභි','කණ්ඨ (ගෙල)','ශිර (හිස)','කණ්ඨ (ගෙල)','නාභි','කටි (ඉණ)','පාද'];
+  var VEDHA = [[0,17],[1,16],[2,15],[3,14],[5,21],[6,20],[7,19],[8,18],[9,26],[10,25],[11,24],[12,23],[13,22],[4,22]];
+  var NADI = ['ආදි (වාත)','මධ්‍ය (පිත්ත)','අන්ත්‍ය (කඵ)','අන්ත්‍ය (කඵ)','මධ්‍ය (පිත්ත)','ආදි (වාත)'];
+  function vashyaGroup(sign, deg) {
+    if (sign === 0 || sign === 1) return 'ච'; if (sign === 2 || sign === 5 || sign === 6 || sign === 10) return 'ම'; if (sign === 3 || sign === 11) return 'ජ';
+    if (sign === 4) return 'ව'; if (sign === 7) return 'කී'; if (sign === 8) return deg < 15 ? 'ම' : 'ච'; return deg < 15 ? 'ච' : 'ජ';
+  }
+  var VASHYA_N = { 'ච':'චතුෂ්පාද', 'ම':'මනුෂ්‍ය', 'ජ':'ජලචර', 'ව':'වනචර', 'කී':'කීට' };
+  var VASHYA_OK = { 'චම':1,'මච':1,'චජ':1,'ජච':1,'චකී':1,'කීච':1,'මජ':1,'ජම':1,'මකී':1,'කීම':1,'ජව':1,'වජ':1,'ජකී':1,'කීජ':1 };
+  function maitri(l1, l2) {
+    if (l1 === l2) return 5;
+    var a = natRel(l1, l2), b = natRel(l2, l1), k = [a, b].sort().join('');
+    return { ff:5, fn:4, nn:3, ef:1, en:0.5, ee:0 }[k];
+  }
+  function porondam(a, b, aRole) {
+    var boy = aRole === 'boy' ? a : b, girl = aRole === 'boy' ? b : a;
+    var bn = boy.by.moon.nak, gn = girl.by.moon.nak, bs = boy.by.moon.sign, gs = girl.by.moon.sign;
+    var cnt = ((bn - gn + 27) % 27) + 1, cnt2 = ((gn - bn + 27) % 27) + 1, rem = cnt % 9, rc = ((bs - gs + 12) % 12) + 1;
+    var gb = GANA[bn], gg = GANA[gn], gpair = gb + gg;
+    var yb = YONI[bn], yg = YONI[gn], yEn = YONI_ENEMY.some(function (p) { return (p[0] === yb && p[1] === yg) || (p[1] === yb && p[0] === yg); });
+    var lb = SLORD[bs], lg = SLORD[gs], mt = maitri(lg, lb);
+    var vb = vashyaGroup(bs, boy.by.moon.deg), vg = vashyaGroup(gs, girl.by.moon.deg);
+    var rb = RAJJU[bn % 9], rg = RAJJU[gn % 9];
+    var vedha = VEDHA.some(function (p) { return (p[0] === bn && p[1] === gn) || (p[1] === bn && p[0] === gn); });
+    var rows = [
+      { n: 'දින (නැකත්)', ok: [2,4,6,8,0].indexOf(rem) >= 0, d: 'ගැහැණු නැකතේ සිට පිරිමි නැකත දක්වා ගණන ' + cnt + ', 9 න් බෙදූ ඉතිරිය ' + rem, r: 'ඉතිරිය 2, 4, 6, 8, 0 නම් ගැළපේ' },
+      { n: 'ගණ', ok: gb === gg || gpair === 'DM' || gpair === 'MD', d: 'පිරිමි: ' + GANAN[gb] + ', ගැහැණු: ' + GANAN[gg], r: 'එකම ගණය හෝ දේව-මනුෂ්‍ය යුගලයක් නම් ගැළපේ' },
+      { n: 'මහේන්ද්‍ර', ok: [4,7,10,13,16,19,22,25].indexOf(cnt) >= 0, d: 'ගණන ' + cnt, r: 'ගණන 4, 7, 10, 13, 16, 19, 22, 25 නම් ගැළපේ' },
+      { n: 'ස්ත්‍රී දීර්ඝ', ok: cnt >= 13, d: 'ගණන ' + cnt, r: 'ගණන 13 හෝ ඊට වැඩි නම් ගැළපේ' },
+      { n: 'යෝනි', ok: !yEn, d: 'පිරිමි: ' + YONI_N[yb] + ', ගැහැණු: ' + YONI_N[yg], r: 'සතුරු යෝනි යුගලයක් නොවේ නම් ගැළපේ' },
+      { n: 'රාශි', ok: rc > 6, d: 'ගැහැණු රාශියේ සිට පිරිමි රාශිය දක්වා ගණන ' + rc, r: 'ගණන 6 ට වැඩි නම් ගැළපේ' },
+      { n: 'රාශි අධිපති', ok: mt >= 3, d: 'පිරිමි: ' + GN[lb] + ', ගැහැණු: ' + GN[lg] + ' (මෛත්‍රී ලකුණු ' + mt + '/5)', r: 'අධිපතීන් මිත්‍ර හෝ සම නම් ගැළපේ' },
+      { n: 'වශ්‍ය', ok: vb === vg || !!VASHYA_OK[vb + vg], d: 'පිරිමි: ' + VASHYA_N[vb] + ', ගැහැණු: ' + VASHYA_N[vg], r: 'එකම හෝ අනුකූල වශ්‍ය කණ්ඩායම් නම් ගැළපේ' },
+      { n: 'රජ්ජු', ok: rb !== rg, d: 'පිරිමි: ' + rb + ', ගැහැණු: ' + rg, r: 'රජ්ජු දෙක වෙනස් නම් ගැළපේ', major: true },
+      { n: 'වේධ', ok: !vedha, d: 'පිරිමි: ' + NAK[bn] + ', ගැහැණු: ' + NAK[gn], r: 'නැකත් දෙක වේධ යුගලයක් නොවේ නම් ගැළපේ', major: true }
+    ];
+    var passed = rows.filter(function (x) { return x.ok; }).length;
+    var tara1 = [3,5,7].indexOf(cnt % 9) >= 0 ? 0 : 1.5, tara2 = [3,5,7].indexOf(cnt2 % 9) >= 0 ? 0 : 1.5;
+    var bd = ((bs - gs + 12) % 12) + 1, gd = ((gs - bs + 12) % 12) + 1, badBh = [[2,12],[5,9],[6,8]].some(function (p) { return (bd === p[0] && gd === p[1]) || (bd === p[1] && gd === p[0]); });
+    var extra = [
+      { n: 'නාඩි', ok: (bn % 6 === 0 || bn % 6 === 5 ? 'A' : (bn % 6 === 1 || bn % 6 === 4 ? 'M' : 'N')) !== (gn % 6 === 0 || gn % 6 === 5 ? 'A' : (gn % 6 === 1 || gn % 6 === 4 ? 'M' : 'N')), d: 'පිරිමි: ' + NADI[bn % 6] + ', ගැහැණු: ' + NADI[gn % 6], r: 'නාඩි දෙක වෙනස් නම් ගැළපේ (8 ලකුණු)' },
+      { n: 'භකූට', ok: !badBh, d: 'රාශි දෙක අතර 1:' + bd + ' සහ ' + gd, r: '2-12, 5-9, 6-8 සම්බන්ධතා නොවේ නම් ගැළපේ (7 ලකුණු)' },
+      { n: 'තාරා', ok: tara1 + tara2 >= 3, d: 'ලකුණු ' + (tara1 + tara2) + '/3', r: 'ඉතිරිය 3, 5, 7 වීම අශුභයි' },
+      { n: 'ග්‍රහ මෛත්‍රී', ok: mt >= 3, d: 'ලකුණු ' + mt + '/5', r: 'චන්ද්‍ර රාශි අධිපතීන්ගේ මිත්‍රත්වය' }
+    ];
+    var kb = boy.kuja.lagna || boy.kuja.moon, kg = girl.kuja.lagna || girl.kuja.moon;
+    return { rows: rows, passed: passed, extra: extra, boy: boy, girl: girl, kuja: { boy: kb, girl: kg, balanced: kb === kg } };
+  }
+
+  function sunMoon(jd, o) { var T = (JY.ttFromUT(jd) - 2451545) / 36525, ay = JY.ayanamsa(T, o.ayan); return { sun: JY.norm(JY.sunTropical(T) - ay), moon: JY.norm(JY.moonTropical(T) - ay) }; }
+  function tithiName(no) { return no === 15 ? 'පුර පසළොස්වක' : (no === 30 ? 'අමාවක' : TITHI[(no - 1) % 15]); }
+  function yogaName(i) { return YOGA[i % 27]; }
+  function karanaName(kn) { if (kn === 0) return 'කිංස්තුඝ්න'; if (kn === 57) return 'ශකුනි'; if (kn === 58) return 'චතුෂ්පාද'; if (kn === 59) return 'නාග'; return KARANA7[(kn - 1) % 7]; }
+
+  return { sunMoon: sunMoon, tithiName: tithiName, yogaName: yogaName, karanaName: karanaName, panchanga: panchanga, ashtakavarga: ashtakavarga, shadbala: shadbala, porondam: porondam, AV: AV, AV7: AV7, G: G, GN: GN, GS: GS, SIGN: SIGN, SLORD: SLORD, NAK: NAK, DL: DL, DY: DY, VARA: VARA, compute: compute, vargaSign: vargaSign, subPeriods: subPeriods, sadeSati: sadeSati, dms: dms, GANAN: GANAN, aspectOffsets: aspectOffsets, lonAt: lonAt };
+})(typeof JY !== 'undefined' ? JY : require('./engine.js'));
+if (typeof module !== 'undefined') module.exports = JC;
+
+var JP = (function (JC, JY) {
+  var GN = JC.GN, SIGN = JC.SIGN;
+  var LAGNA = [
+    'ධෛර්යය, ක්‍රියාශීලිත්වය සහ නායකත්ව ගුණ ඇත. ඉක්මන් කෝපයට සහ නොඉවසිල්ලට ඉඩ නොදී කටයුතු කිරීම වැදගත්.',
+    'ඉවසීම, ස්ථාවරත්වය සහ සුන්දරත්වයට ඇල්ම ඇත. ධනය සහ සුවපහසුව සොයන අතර මුරණ්ඩුකම අඩු කර ගැනීම හිතකරය.',
+    'බුද්ධිමත්, කතාබහට දක්ෂ සහ ඉගෙනීමට කැමතියි. අවධානය විසිරීම වැළැක්වූ විට ප්‍රතිඵල වැඩි වේ.',
+    'සංවේදී සහ ගෘහය, පවුල කෙරෙහි බැඳී සිටින රැකවරණය දෙන ස්වභාවයකි. මනෝභාව වෙනස්වීම් වලදී සන්සුන් වීමට කාලය ගන්න.',
+    'ආත්මවිශ්වාසය, ගෞරවය සහ නායකත්වය ඇත. අභිමානය නිසා ඇතිවන ගැටුම් මග හැරීම වැදගත්.',
+    'විශ්ලේෂණශීලී, පිළිවෙළට වැඩ කරන සහ සේවා ගුණය ඇති අයෙකි. අධික විවේචනය සහ කනස්සල්ල අඩු කර ගන්න.',
+    'සමබරතාව, සාධාරණත්වය සහ සහයෝගය කැමති වේ. තීරණ ගැනීමේ ප්‍රමාදය අඩු කර ගැනීම හිතකරය.',
+    'ගැඹුරු හැඟීම්, අධිෂ්ඨානය සහ රහස්‍යභාවය ඇත. ඊර්ෂ්‍යාව සහ පළිගැනීමේ හැඟීම් මැඩ ගන්න.',
+    'ශුභවාදී, දැනුමට සහ ගමන්වලට කැමති ධර්මිෂ්ඨ ස්වභාවයකි. අධික පොරොන්දු දීමෙන් වළකින්න.',
+    'විනයගරුක, වගකීම් දරන සහ දිගුකාලීන ඉලක්ක ඇති අයෙකි. නිරාශාවාදය සහ අධික වෙහෙස අඩු කරන්න.',
+    'නවීන චින්තනය, මිත්‍රශීලීත්වය සහ සමාජ සේවය කැමති වේ. තමන්ගේ ආකල්ප වල මුරණ්ඩුකම අවම කරන්න.',
+    'කරුණාවන්ත, පරිකල්පනශීලී සහ ආධ්‍යාත්මික ස්වභාවයකි. යථාර්ථයෙන් බැහැර ගමන් කිරීම අඩු කරන්න.'
+  ];
+  var RASI = [
+    'ඔබේ මනස ක්‍රියාශීල සහ උද්යෝගිමත්ය. හැඟීම් ඉක්මනින් නැඟී යාමට ඉඩ ඇත.',
+    'මනස ස්ථාවර වන අතර සුවපහසුවට කැමතිය. වෙනස්කම් පිළිගැනීමට කාලය ගනී.',
+    'මනස කුතුහලයෙන් පිරී ඉක්මනින් වෙනස් වේ. කතාබහ සහ ඉගෙනීමෙන් සතුට ලබයි.',
+    'හැඟීම් ගැඹුරුය; මව සහ ගෘහය කෙරෙහි බැඳීම ප්‍රබලය. චන්ද්‍රයාගේම රාශිය බැවින් මනස ශක්තිමත් වේ.',
+    'ආත්මගෞරවය සහ උදාර ස්වභාවයක් ඇත. අගය කිරීම බලාපොරොත්තු වේ.',
+    'මනස විශ්ලේෂණශීලීය. කුඩා දේ ගැන කනස්සල්ලට පත්වීමේ ප්‍රවණතාවක් ඇත.',
+    'සාමය සහ සමබරතාව කැමතිය. ගැටුම්වලින් වැළකීමට උත්සාහ කරයි.',
+    'හැඟීම් තීව්‍ර සහ රහසිගතය. දැඩි විශ්වාසය සහ දැඩි සැකය අතර දෝලනය විය හැක.',
+    'ශුභවාදී සහ නිදහස කැමති මනසකි. උපදේශනයට සහ ගමන්වලට කැමතිය.',
+    'හැඟීම් සංවරව පාලනය කරයි. වගකීම් නිසා කාර්යබහුල වේ.',
+    'වෙන්ව සිතීම, මිතුරන් සහ සමාජ ආශාව ඇත. හැඟීම් පිටතට නොපෙන්වයි.',
+    'දයාව, සංවේදීතාව සහ සිහින ලෝකය ප්‍රබලය. අන් අයගේ වේදනාවට ඉක්මනින් සංවේදී වේ.'
+  ];
+  var NAKT = [
+    'ඉක්මනින් ක්‍රියා කරන, වේගවත්, සුවය ලබා දීමට හැකි ස්වභාවයකි.','ශක්තිමත් වගකීම්, විනය සහ අධිෂ්ඨානය ඇත.','තියුණු මතයක්, නිර්භීතභාවය සහ පිරිසිදු කිරීමේ ගුණය ඇත.',
+    'ආකර්ෂණීය, නිර්මාණශීලී සහ වර්ධනයට සම්පත්වලට ඇල්මක් ඇත.','සෙවීම, කුතුහලය සහ ගමන් බිමන් කැමතිය.','තීව්‍ර හැඟීම්, පරිවර්තනය සහ ගවේෂණශීලී බුද්ධිය ඇත.',
+    'නැවත නැඟී සිටීමේ හැකියාව, ඉවසීම සහ උදාර ගුණ ඇත.','පෝෂණය, ශුභත්වය සහ ධර්මිෂ්ඨකම ඇත. නැකත් අතර ශුභතම ලෙස සැලකේ.','ගැඹුරු අවබෝධය සහ මනෝවිද්‍යාත්මක තියුණුකම ඇත.',
+    'ගෞරවය, පරම්පරාගත සම්බන්ධතා සහ නායකත්වය ඇත.','විනෝදය, කලාව සහ උණුසුම් ස්වභාවයක් ඇත.','ස්ථාවර මිත්‍රත්වය, උපකාරශීලීභාවය සහ විශ්වසනීයත්වය ඇත.',
+    'දක්ෂ අත්, ශිල්පීය හැකියාව සහ කතාබහ ඇත.','සැලසුම්කරණය, සෞන්දර්යය සහ නිර්මාණ කැමතිය.','ස්වාධීනත්වය, වෙළඳාම සහ සුහදත්වය ඇත.',
+    'අරමුණට අධිෂ්ඨානය සහ තරඟකාරිත්වය ඇත.','භක්තිය, මිත්‍රත්වය සහ සහයෝගී කණ්ඩායම් හැකියාව ඇත.','ජ්‍යෙෂ්ඨත්වය, ආරක්ෂකභාවය සහ අභිමානය ඇත.',
+    'මූලික සත්‍යය සෙවීම සහ ගැඹුරට යාම කැමතිය.','අජේය ස්වභාවය, පැහැදිලි බව සහ ප්‍රකාශ කිරීමේ හැකියාව ඇත.','ස්ථිර ජයග්‍රහණය, සදාචාරය සහ විනයගරුකභාවය ඇත.',
+    'ඇසීමේ හැකියාව, ඉගෙනීම සහ උපදේශක ගුණ ඇත.','ධනය, රිද්මය සහ කණ්ඩායම් ශක්තිය ඇත.','පුළුල් දැනුම, සුවපත් කිරීම සහ ස්වාධීන සිතීම ඇත.',
+    'තීව්‍ර ඒකාග්‍රතාව සහ ආධ්‍යාත්මික ගවේෂණය ඇත.','ගැඹුරු ඉවසීම, කරුණාව සහ ස්ථාවරභාවය ඇත.','ආරක්ෂා කිරීම, දයාව සහ මග පෙන්වීමේ ගුණ ඇත.'
+  ];
+  var KARAKA = {
+    sun: 'ආත්මය, පියා, අධිකාරිය සහ සෞඛ්‍යය', moon: 'මනස, මව, හැඟීම් සහ මහජන සම්බන්ධතා', mars: 'ශක්තිය, ධෛර්යය, සහෝදරයන් සහ ඉඩකඩම්',
+    mercury: 'බුද්ධිය, කතාබහ, ඉගෙනීම සහ වෙළඳාම', jupiter: 'ප්‍රඥාව, ගුරුවරු, ධනය සහ දරුවන්', venus: 'ආදරය, විවාහය, කලා සහ සුවපහසුව',
+    saturn: 'වගකීම්, සේවය, විනය සහ ප්‍රමාදයන්', rahu: 'අසාමාන්‍ය අවස්ථා, විදේශ සම්බන්ධතා සහ අභිලාෂ', ketu: 'වෙන්වීම, ආධ්‍යාත්මික බව සහ හදිසි වෙනස්කම්'
+  };
+  var HOUSE = [null, 'ශරීරය සහ පෞරුෂය', 'ධනය, පවුල සහ කතාව', 'ධෛර්යය, සහෝදරයන් සහ උත්සාහය', 'මව, නිවස, වාහන සහ මානසික සුවය', 'දරුවන්, අධ්‍යාපනය සහ පූර්ව පුණ්‍ය',
+    'රෝග, ණය සහ ප්‍රතිවාදීන්', 'විවාහය, හවුල්කාරීත්වය සහ වෙළඳාම', 'ආයුෂ, අනපේක්ෂිත සිදුවීම් සහ ගුප්ත දේ', 'භාග්‍යය, පියා, ධර්මය සහ දුර ගමන්', 'රැකියාව, කීර්තිය සහ සමාජ තත්ත්වය',
+    'ලාභ, මිතුරන් සහ අපේක්ෂා ඉටුවීම', 'වියදම්, විදේශ සබඳතා සහ විවේකය'];
+  var DASHA = {
+    ketu: 'වෙන්වීම, ආධ්‍යාත්මික ගවේෂණය සහ හදිසි වෙනස්කම්. අධ්‍යාපනයේ හෝ වෘත්තියේ අනපේක්ෂිත හැරවුම් ඇති විය හැක.',
+    venus: 'සුවපහසුව, ආදරය, විවාහය, කලා, වාහන සහ ඉඩකඩම් සම්බන්ධ දියුණුව.',
+    sun: 'අධිකාරිය, රජයේ සම්බන්ධතා, ආත්ම විශ්වාසය, පියා සහ සෞඛ්‍යය පිළිබඳ අවධානය.',
+    moon: 'මානසික තත්ත්වය, මව, ගෘහ ජීවිතය, මහජන සම්බන්ධතා සහ ගමන් බිමන්.',
+    mars: 'ශක්තිය, තරඟ, ඉඩකඩම්, සහෝදරයන් සහ ඉක්මන් තීරණවලදී ප්‍රවේශම් වීම.',
+    rahu: 'අභිලාෂ, විදේශ සම්බන්ධතා, ව්‍යාකූලත්වය, හදිසි ලාභ සහ අවදානම්.',
+    jupiter: 'ප්‍රඥාව, අධ්‍යාපනය, දරුවන්, ධනය, ගුරු ආශීර්වාද සහ ආධ්‍යාත්මික වර්ධනය.',
+    saturn: 'වගකීම්, වෘත්තියේ දිගුකාලීන ඉදිකිරීම, ප්‍රමාදයන්, වෙහෙස සහ කර්මයේ පාඩම්.',
+    mercury: 'අධ්‍යාපනය, වෙළඳාම, කතාබහ, තාක්ෂණය, මිතුරන් සහ නව අවස්ථා.'
+  };
+  var TONE = {
+    good: 'ශක්තිමත් පිහිටීමක් බැවින් මෙහි ප්‍රතිඵල බොහෝ දුරට හිතකරයි.',
+    mixed: 'ප්‍රතිඵල මිශ්‍රයි; උත්සාහය සහ කාලය අනුව වෙනස් වේ.',
+    care: 'දුර්වල පිහිටීමක් බැවින් මෙම කරුණුවලදී ඉවසීමෙන් සහ සැලසුමකින් කටයුතු කිරීම හිතකරය.'
+  };
+  var TARA = [
+    { n: 'පරම මිත්‍ර', good: true, t: 'ඉතා හිතකර දිනයකි. ආධාර සහ සහයෝගය ලැබේ.' },
+    { n: 'ජන්ම', good: false, t: 'ශරීර සෞඛ්‍යයට සැලකිලිමත් වන්න. විශාල තීරණ ගැනීමට පෙර හොඳින් සිතා බලන්න.' },
+    { n: 'සම්පත්', good: true, t: 'ධන ලාභ සහ සම්පත් ලැබීමට හිතකරයි.' },
+    { n: 'විපත්', good: false, t: 'බාධා ඇති විය හැක. අලුත් දේ ආරම්භ කිරීම මඟ හරින්න.' },
+    { n: 'ක්ෂේම', good: true, t: 'ආරක්ෂාව සහ සුවය ලැබේ. නිවසට සහ සෞඛ්‍යයට හිතකරයි.' },
+    { n: 'ප්‍රත්‍යක්', good: false, t: 'කටයුතුවලට ප්‍රතිවිරෝධතා ඇති විය හැක. වාද විවාද මඟ හරින්න.' },
+    { n: 'සාධන', good: true, t: 'උත්සාහයට ජය ලැබේ. අරමුණු ඉටු කර ගැනීමට හොඳයි.' },
+    { n: 'නෛධන', good: false, t: 'වෙහෙස සහ බාධා ඇති විය හැක. අවදානම් කටයුතු මඟ හරින්න.' },
+    { n: 'මිත්‍ර', good: true, t: 'මිතුරන්ගේ සහයෝගය සහ සුහද කටයුතුවලට හිතකරයි.' }
+  ];
+  var CHANDRA = { 1:'g', 2:'n', 3:'g', 4:'b', 5:'n', 6:'g', 7:'g', 8:'b', 9:'n', 10:'g', 11:'g', 12:'b' };
+  var CHANDRA_T = { g: 'චන්ද්‍රයා ඔබේ ජන්ම චන්ද්‍රයාගෙන් හිතකර භාවයක සිටී. මානසික සුවය සහ උත්සාහය ඇත.', n: 'චන්ද්‍රයා සාමාන්‍ය භාවයක සිටී. ප්‍රතිඵල මධ්‍යස්ථයි.', b: 'චන්ද්‍රයා අහිතකර භාවයක සිටී. මනස අවුල් වීමට ඉඩ ඇත; ඉවසීමෙන් කටයුතු කරන්න.' };
+  var GOCH = { sun: [3,6,10,11], moon: [1,3,6,7,10,11], mars: [3,6,11], mercury: [2,4,6,8,10,11], jupiter: [2,5,7,9,11], venus: [1,2,3,4,5,8,9,11,12], saturn: [3,6,11] };
+  var BAD_YOGA = [0, 5, 8, 9, 12, 14, 16, 18, 26];
+  var RIKTA = [4, 9, 14];
+  var G7 = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function toneOf(g, p) {
+    var strong = p.dignity === 'උච්ච' || p.dignity === 'ස්වක්ෂේත්‍ර' || p.dignity === 'මූලත්‍රිකෝණ', weak = p.dignity === 'නීච' || p.combust, s = 0;
+    if (strong) s += 2; if (weak) s -= 2; if (p.dignity === 'මිත්‍ර ක්ෂේත්‍ර') s += 1; if (p.dignity === 'ශත්‍රැ ක්ෂේත්‍ර') s -= 1;
+    var h = p.house, benefic = g === 'moon' || g === 'mercury' || g === 'jupiter' || g === 'venus';
+    if (benefic) { if ([1,4,5,7,9,10].indexOf(h) >= 0) s += 1; if ([6,8,12].indexOf(h) >= 0) s -= 1; }
+    else { if ([3,6,10,11].indexOf(h) >= 0) s += 1; if ([8,12].indexOf(h) >= 0) s -= 1; if ((g === 'rahu' || g === 'ketu') && [1,5,7].indexOf(h) >= 0) s -= 1; }
+    return s >= 2 ? 'good' : (s <= -1 ? 'care' : 'mixed');
+  }
+  function grahaPhala(c) {
+    return c.grahas.map(function (p) {
+      var tone = toneOf(p.id, p), txt = p.name + ' ' + p.house + ' වන භාවයේ (' + SIGN[p.sign] + '). කාරකත්වය: ' + KARAKA[p.id] + '. භාවයේ අරුත: ' + HOUSE[p.house] + '. ' + TONE[tone];
+      if (p.combust) txt += ' අස්තංගත බැවින් බලය අඩුය.';
+      if (p.retro && p.id !== 'rahu' && p.id !== 'ketu' && p.id !== 'sun' && p.id !== 'moon') txt += ' වක්‍රී බැවින් ප්‍රතිඵල ප්‍රමාද විය හැක.';
+      return { id: p.id, name: p.name, house: p.house, tone: tone, text: txt };
+    });
+  }
+  function overview(c) {
+    var m = c.by.moon, lord = c.info.lagLord, lp = c.by[lord];
+    return {
+      lagna: { title: SIGN[c.lagna.sign] + ' ලග්නය', text: LAGNA[c.lagna.sign] },
+      rasi: { title: SIGN[m.sign] + ' රාශිය', text: RASI[m.sign] },
+      nak: { title: m.nakName + ' නැකත (' + m.pada + ' පාදය)', text: NAKT[m.nak] },
+      lord: 'ලග්නාධිපති ' + GN[lord] + ' ' + lp.house + ' වන භාවයේ (' + SIGN[lp.sign] + ') සිටින බැවින් ජීවිතයේ ප්‍රධාන අවධානය ' + HOUSE[lp.house] + ' වෙත යොමු වේ. ' + TONE[toneOf(lord, lp)]
+    };
+  }
+  function findPeriod(list, jd) { for (var i = 0; i < list.length; i++) if (jd >= list[i].start && jd < list[i].end) return list[i]; return null; }
+  function dashaLine(c, lord, kind) {
+    var p = c.by[lord], tone = toneOf(lord, p);
+    return kind + ' ' + GN[lord] + ' දශාව: ' + DASHA[lord] + ' ඔබේ කේන්ද්‍රයේ ' + GN[lord] + ' ' + p.house + ' වන භාවයේ සිටින බැවින් ' + HOUSE[p.house] + ' ඉස්මතු වේ. ' + TONE[tone];
+  }
+  function dashaPhala(c, jd) {
+    var maha = findPeriod(c.dasha.list, jd); if (!maha) return null;
+    var subs = JC.subPeriods(maha.lord, maha.start, maha.end - maha.start), antar = findPeriod(subs, jd), next = [];
+    var after = subs.filter(function (s) { return s.start > jd; }).slice(0, 3);
+    return { maha: maha, antar: antar, upcoming: after, mahaText: dashaLine(c, maha.lord, 'මහා'), antarText: antar ? dashaLine(c, antar.lord, 'අන්තර්') : '' };
+  }
+  function gochara(c, jd) {
+    var now = JC.lonAt(jd, c.input), ms = c.by.moon.sign, rows = G7.map(function (g) {
+      var sg = Math.floor(now[g] / 30), h = ((sg - ms + 12) % 12) + 1;
+      return { id: g, name: GN[g], sign: sg, house: h, good: GOCH[g].indexOf(h) >= 0 };
+    });
+    return { rows: rows, sade: JC.sadeSati(ms, jd, c.input) };
+  }
+  function gochaNote(r) {
+    if (r.id === 'jupiter') return r.good ? 'ගුරු ගෝචරය හිතකරයි. ධනය, අධ්‍යාපනය සහ දරුවන් සම්බන්ධ කටයුතු ශක්තිමත් වේ.' : 'ගුරු ගෝචරය අඩු හිතකරයි. ඉවසීමෙන් සහ සැලසුමකින් කටයුතු කරන්න.';
+    if (r.id === 'saturn') return r.good ? 'ශනි ගෝචරය හිතකරයි. වෘත්තීය ඉදිකිරීම් සහ විනයගරුක උත්සාහයට ජය ලැබේ.' : 'ශනි ගෝචරය අඩු හිතකරයි. වගකීම්, වෙහෙස සහ ප්‍රමාදයන්ට සූදානම් වන්න.';
+    return r.good ? 'හිතකර ගෝචරයකි.' : 'අඩු හිතකර ගෝචරයකි.';
+  }
+
+  // ---------- day timings ----------
+  var WD_RAHU = [8, 2, 7, 5, 6, 4, 3], WD_GULI = [7, 6, 5, 4, 3, 2, 1], WD_YAMA = [5, 4, 3, 2, 1, 7, 6];
+  function localToday(off) { var d = new Date(Date.now() + off * 3600000); return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()]; }
+  function addDays(y, m, d, n) { var x = JY.calendar(JY.julday(y, m, d, 12) + n); return [x.Y, x.M, Math.floor(x.D)]; }
+  function timings(c, Y, M, D) {
+    var o = c.input, rs = JY.riseSet(Y, M, D, o.lat, o.lon, o.off), wd = (Math.floor(JY.julday(Y, M, D, 12) + 1.5)) % 7, len = rs.set - rs.rise, part = len / 8;
+    var seg = function (k) { return { from: rs.rise + (k - 1) * part, to: rs.rise + k * part }; };
+    var mu = len / 15;
+    return { rise: rs.rise, set: rs.set, wd: wd, rahu: seg(WD_RAHU[wd]), gulika: seg(WD_GULI[wd]), yama: seg(WD_YAMA[wd]),
+      abhijit: wd === 3 ? null : { from: rs.rise + 7 * mu, to: rs.rise + 8 * mu }, brahma: { from: rs.rise - 1.6, to: rs.rise - 0.8 }, rsRaw: rs };
+  }
+  function dayInfo(c, Y, M, D) {
+    var o = c.input, t = timings(c, Y, M, D), jd = t.rsRaw.jd0 + t.rsRaw.rise / 24, sm = JC.sunMoon(jd, o);
+    var el = JY.norm(sm.moon - sm.sun), tn = Math.floor(el / 12) + 1, nak = Math.floor(sm.moon / (40 / 3)), yi = Math.floor(JY.norm(sm.moon + sm.sun) / (40 / 3)), kn = Math.floor(el / 6);
+    var cnt = ((nak - c.by.moon.nak + 27) % 27) + 1, tara = TARA[cnt % 9], h = ((Math.floor(sm.moon / 30) - c.by.moon.sign + 12) % 12) + 1, cb = CHANDRA[h];
+    var score = 0, why = [];
+    score += tara.good ? 1 : -1; why.push('තාරා: ' + tara.n + (tara.good ? ' (හිතකර)' : ' (අහිතකර)'));
+    if (cb === 'g') { score += 1; why.push('චන්ද්‍ර බලය: ' + h + ' වන (හිතකර)'); } else if (cb === 'b') { score -= 1; why.push('චන්ද්‍ර බලය: ' + h + ' වන (අහිතකර)'); } else why.push('චන්ද්‍ර බලය: ' + h + ' වන (සාමාන්‍ය)');
+    if (RIKTA.indexOf(((tn - 1) % 15) + 1) >= 0) { score -= 1; why.push('රික්ත තිථියකි'); }
+    if (tn === 30) { score -= 1; why.push('අමාවකයි'); }
+    if (BAD_YOGA.indexOf(yi % 27) >= 0) { score -= 1; why.push(JC.yogaName(yi) + ' යෝගය අසුබයි'); }
+    if (kn >= 1 && kn <= 56 && (kn - 1) % 7 === 6) { score -= 1; why.push('විෂ්ටි කරණයකි'); }
+    return { Y: Y, M: M, D: D, wd: t.wd, tithi: JC.tithiName(tn), tithiNo: tn, nak: JC.NAK[nak], tara: tara, chandraH: h, chandra: cb, score: score, verdict: score >= 2 ? 'good' : (score >= 0 ? 'mixed' : 'care'), why: why, yoga: JC.yogaName(yi), karana: JC.karanaName(kn), times: t };
+  }
+  function outlook(c, n) {
+    var t = localToday(c.input.off), out = [];
+    for (var i = 0; i < n; i++) { var d = addDays(t[0], t[1], t[2], i); out.push(dayInfo(c, d[0], d[1], d[2])); }
+    return out;
+  }
+  function today(c) { var t = localToday(c.input.off), info = dayInfo(c, t[0], t[1], t[2]); var pj = JC.panchanga(JY.julday(t[0], t[1], t[2], 0) - c.input.off / 24 + Math.max(info.times.rise, 0) / 24 + 0.0001, c.input, info.wd); return { date: t, info: info, pj: pj }; }
+  var VERDICT = { good: 'හිතකර දිනයකි', mixed: 'මධ්‍යස්ථ දිනයකි', care: 'ප්‍රවේශම් වන්න' };
+
+  return { overview: overview, grahaPhala: grahaPhala, dashaPhala: dashaPhala, gochara: gochara, gochaNote: gochaNote, outlook: outlook, today: today, dayInfo: dayInfo, timings: timings, localToday: localToday,
+    TARA: TARA, CHANDRA_T: CHANDRA_T, VERDICT: VERDICT, KARAKA: KARAKA, HOUSE: HOUSE, TONE: TONE, GOCH: GOCH };
+})(typeof JC !== 'undefined' ? JC : require('./chart.js'), typeof JY !== 'undefined' ? JY : require('./engine.js'));
+if (typeof module !== 'undefined') module.exports = JP;
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var SIGN = JC.SIGN, GN = JC.GN, GS = JC.GS;
+  var PLACES = [
+    ['කොළඹ',6.9271,79.8612],['කොටුව (ශ්‍රී ජයවර්ධනපුර)',6.8905,79.9187],['දෙහිවල',6.8518,79.8650],['මොරටුව',6.7730,79.8816],['ගම්පහ',7.0873,79.9925],['මීගමුව',7.2094,79.8383],['කළුතර',6.5854,79.9607],['පානදුර',6.7132,79.9026],['හෝරණ',6.7159,80.0626],
+    ['කෑගල්ල',7.2513,80.3464],['අවිස්සාවේල්ල',6.9533,80.2090],['රත්නපුර',6.6828,80.3992],['මහනුවර',7.2906,80.6337],['මාතලේ',7.4675,80.6234],['නුවරඑළිය',6.9497,80.7891],['හැටන්',6.8916,80.5955],['කුරුණෑගල',7.4863,80.3623],['චිලාව්',7.5758,79.7953],['පුත්තලම',8.0408,79.8394],
+    ['අනුරාධපුරය',8.3114,80.4037],['පොළොන්නරුව',7.9403,81.0188],['දඹුල්ල',7.8731,80.6511],['බදුල්ල',6.9934,81.0550],['බණ්ඩාරවෙල',6.8328,80.9873],['මොණරාගල',6.8728,81.3507],['අම්පාර',7.2912,81.6724],['මඩකලපුව',7.7102,81.6924],['ත්‍රිකුණාමලය',8.5874,81.2152],
+    ['යාපනය',9.6615,80.0255],['කිලිනොච්චි',9.3803,80.3770],['මන්නාරම',8.9810,79.9044],['වවුනියාව',8.7514,80.4971],['මුලතිව්',9.2671,80.8142],
+    ['ගාල්ල',6.0535,80.2210],['මාතර',5.9549,80.5550],['වැලිගම',5.9744,80.4292],['තංගල්ල',6.0240,80.7970],['හම්බන්තොට',6.1241,81.1185],['එම්බිලිපිටිය',6.3333,80.8500],['වැල්ලවාය',6.7333,81.1000],
+    ['චෙන්නායි',13.0827,80.2707,5.5],['බෙංගළූරු',12.9716,77.5946,5.5],['මුම්බායි',19.0760,72.8777,5.5],['දිල්ලිය',28.6139,77.2090,5.5],['කොල්කටා',22.5726,88.3639,5.5],['ඩකා',23.8103,90.4125,6],['කත්මණ්ඩු',27.7172,85.3240,5.75],
+    ['සිංගප්පූරුව',1.3521,103.8198,8],['ක්වාලාලම්පූර්',3.1390,101.6869,8],['දුබායි',25.2048,55.2708,4],['දෝහා',25.2854,51.5310,3],['කුවේට් නගරය',29.3759,47.9774,3],
+    ['ලන්ඩන්',51.5074,-0.1278,0],['නිව් යෝර්ක්',40.7128,-74.0060,-5],['ටොරොන්ටෝ',43.6532,-79.3832,-5],['සිඩ්නි',-33.8688,151.2093,10],['මෙල්බර්න්',-37.8136,144.9631,10]
+  ];
+  var pl = $('place');
+  PLACES.forEach(function (p, i) { var o = document.createElement('option'); o.value = i; o.textContent = p[0]; pl.appendChild(o); });
+  var oc = document.createElement('option'); oc.value = 'x'; oc.textContent = 'වෙනත් (අක්ෂාංශ/දේශාංශ ඇතුළත් කරන්න)'; pl.appendChild(oc);
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function slOffset(Y, M, D) {
+    var v = Y * 10000 + M * 100 + D;
+    if (v >= 19960525 && v < 19961026) return 6;
+    if (v >= 19961026 && v < 20060415) return 6.5;
+    return 5.5;
+  }
+  function fmtHM(h) { h = ((h % 24) + 24) % 24; var m = Math.round(h * 60); return pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60); }
+  function fmtJD(jd, off) { var c = JY.calendar(jd + off / 24 + 0.5 / 1440); var m = Math.floor(c.H * 60); return c.Y + '-' + pad(c.M) + '-' + pad(Math.floor(c.D)) + ' ' + pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function fmtDate(jd, off) { var c = JY.calendar(jd + off / 24); return c.Y + '-' + pad(c.M) + '-' + pad(Math.floor(c.D)); }
+  function ymd(years) { var y = Math.floor(years), r = (years - y) * 12, m = Math.floor(r), d = Math.round((r - m) * 30.4375); if (d >= 30) { d = 0; m++; } if (m >= 12) { m = 0; y++; } return y + ' අවුරුදු ' + m + ' මාස ' + d + ' දින'; }
+  var nowJD = function () { return Date.now() / 86400000 + 2440587.5; };
+
+  function syncPlace() {
+    var v = pl.value; if (v === 'x') return;
+    var p = PLACES[+v]; $('lat').value = p[1]; $('lon').value = p[2];
+    if (p.length > 3) { $('tzmode').value = 'manual'; $('off').value = p[3]; } else if ($('tzmode').value === 'manual' && !p[3]) { $('tzmode').value = 'auto'; }
+    tzNote();
+  }
+  function tzNote() {
+    var manual = $('tzmode').value === 'manual';
+    $('off').disabled = !manual;
+    var t = manual ? 'වේලා කලාපය අතින්: UTC ' + ($('off').value >= 0 ? '+' : '') + $('off').value + '. ගිම්හාන කාලයේ (DST) නම් එම පැය වෙනස ඇතුළත් කරන්න.' : 'ලංකා වෙලාව: 1996-05-25 සිට 1996-10-26 දක්වා +6:00, 1996-10-26 සිට 2006-04-15 දක්වා +6:30, අනෙක් කාලවල +5:30.';
+    $('tznote').textContent = t;
+  }
+  pl.addEventListener('change', syncPlace);
+  $('tzmode').addEventListener('change', tzNote); $('off').addEventListener('input', tzNote);
+  ['lat', 'lon'].forEach(function (id) { $(id).addEventListener('input', function () { pl.value = 'x'; }); });
+
+  function readInputs() {
+    var d = $('date').value, t = $('time').value;
+    if (!d || !t) throw new Error('උපන් දිනය සහ වෙලාව ඇතුළත් කරන්න.');
+    var dp = d.split('-').map(Number), tp = t.split(':').map(Number);
+    if (dp[0] < 1800 || dp[0] > 2100) throw new Error('වසර 1800 සිට 2100 දක්වා පමණක් ගණනය කළ හැක.');
+    var lat = parseFloat($('lat').value), lon = parseFloat($('lon').value);
+    if (isNaN(lat) || isNaN(lon) || Math.abs(lat) > 65) throw new Error('අක්ෂාංශය (-65 සිට 65 දක්වා) සහ දේශාංශය නිවැරදිව ඇතුළත් කරන්න.');
+    var off = $('tzmode').value === 'auto' ? slOffset(dp[0], dp[1], dp[2]) : parseFloat($('off').value);
+    if (isNaN(off)) throw new Error('UTC වෙනස ඇතුළත් කරන්න.');
+    return { name: $('name').value.trim(), Y: dp[0], M: dp[1], D: dp[2], h: tp[0], mi: tp[1], s: tp[2] || 0, off: off, lat: lat, lon: lon, ayan: $('ayan').value, node: $('node').value,
+      place: pl.value === 'x' ? 'අක්ෂාංශ ' + lat + ', දේශාංශ ' + lon : PLACES[+pl.value][0], tzmode: $('tzmode').value, placeIdx: pl.value };
+  }
+
+  // ---------- charts ----------
+  var VK = { D1: 'ලග්න කේන්ද්‍රය (රාශි)', moon: 'චන්ද්‍ර කේන්ද්‍රය', D9: 'නවාංශය (D9)', D3: 'ද්‍රෙක්කාණය (D3)', D4: 'චතුර්ථාංශය (D4)', D7: 'සප්තාංශය (D7)', D10: 'දශාංශය (D10)', D12: 'ද්වාදශාංශය (D12)' };
+  function chartCells(c, kind) {
+    var cells = []; for (var i = 0; i < 12; i++) cells.push([]);
+    var lagSign;
+    if (kind === 'moon') lagSign = c.by.moon.sign; else if (kind === 'D1') lagSign = c.lagna.sign; else lagSign = JC.vargaSign(c.lagna.lon, kind);
+    cells[lagSign].push({ t: 'ල', cls: 'lg' });
+    c.grahas.forEach(function (p) {
+      var s = (kind === 'D1' || kind === 'moon') ? p.sign : JC.vargaSign(p.lon, kind);
+      var t = p.short + (p.retro && p.id !== 'rahu' && p.id !== 'ketu' ? '(ව)' : '') + (p.combust ? '(අ)' : '');
+      var cls = (kind === 'D1' || kind === 'moon') ? (p.dignity === 'උච්ච' ? 'ex' : p.dignity === 'නීච' ? 'de' : '') : '';
+      cells[s].push({ t: t, cls: cls });
+    });
+    return { lagSign: lagSign, cells: cells };
+  }
+  function items(list, cx, cy, perLine) {
+    var lines = [], i; for (i = 0; i < list.length; i += perLine) lines.push(list.slice(i, i + perLine));
+    var lh = 18, y0 = cy - (lines.length - 1) * lh / 2 + 5, out = '';
+    lines.forEach(function (ln, k) {
+      out += '<text class="ch-txt" x="' + cx + '" y="' + (y0 + k * lh) + '">' + ln.map(function (it, j) { return '<tspan class="' + it.cls + '"' + (j ? ' dx="7"' : '') + '>' + it.t + '</tspan>'; }).join('') + '</text>';
+    });
+    return out;
+  }
+  function southSVG(d, title) {
+    var pos = { 11: [0, 0], 0: [1, 0], 1: [2, 0], 2: [3, 0], 10: [0, 1], 3: [3, 1], 9: [0, 2], 4: [3, 2], 8: [0, 3], 7: [1, 3], 6: [2, 3], 5: [3, 3] };
+    var s = '<svg viewBox="0 0 400 400" role="img" aria-label="' + esc(title) + '">';
+    for (var sg = 0; sg < 12; sg++) {
+      var x = pos[sg][0] * 100, y = pos[sg][1] * 100, lag = sg === d.lagSign;
+      s += '<rect class="' + (lag ? 'ch-lagcell' : 'ch-cell') + ' ch-line" x="' + x + '" y="' + y + '" width="100" height="100"/>';
+      s += '<text class="ch-sign" x="' + (x + 6) + '" y="' + (y + 14) + '">' + SIGN[sg] + '</text>';
+      if (lag) s += '<path class="ch-line" d="M' + x + ' ' + (y + 22) + ' L' + (x + 22) + ' ' + y + '"/>';
+      s += items(d.cells[sg], x + 50, y + 54, 2);
+    }
+    s += '<text class="ch-title" x="200" y="196">' + esc(title) + '</text></svg>';
+    return s;
+  }
+  function northSVG(d, title) {
+    var polys = [null,
+      '200,200 100,100 200,0 300,100', '0,0 200,0 100,100', '0,0 0,200 100,100', '0,200 100,100 200,200 100,300', '0,200 0,400 100,300', '0,400 200,400 100,300',
+      '200,200 100,300 200,400 300,300', '200,400 400,400 300,300', '400,400 400,200 300,300', '400,200 300,300 200,200 300,100', '400,200 400,0 300,100', '400,0 200,0 300,100'];
+    var ctr = [null, [200, 100], [100, 38], [38, 100], [100, 200], [38, 300], [100, 362], [200, 300], [300, 362], [362, 300], [300, 200], [362, 100], [300, 38]];
+    var num = [null, [200, 182], [100, 86], [86, 100], [178, 200], [86, 300], [100, 314], [200, 220], [300, 314], [314, 300], [222, 200], [314, 100], [300, 86]];
+    var s = '<svg viewBox="0 0 400 400" role="img" aria-label="' + esc(title) + '"><rect class="ch-line ch-cell" x="0" y="0" width="400" height="400"/>';
+    for (var h = 1; h <= 12; h++) {
+      var sg = (d.lagSign + h - 1) % 12;
+      s += '<polygon class="ch-line ' + (h === 1 ? 'ch-lagcell' : 'ch-cell') + '" points="' + polys[h] + '"/>';
+      s += '<text class="ch-sign" x="' + num[h][0] + '" y="' + num[h][1] + '" text-anchor="middle">' + (sg + 1) + '</text>';
+      s += items(d.cells[sg], ctr[h][0], ctr[h][1], h === 1 || h === 4 || h === 7 || h === 10 ? 3 : 2);
+    }
+    return s + '</svg>';
+  }
+  var chartStyle = 'south';
+  try { chartStyle = localStorage.getItem('jy-style') || 'south'; } catch (e) {}
+
+  function chartBox(c, id, def) {
+    var opts = Object.keys(VK).map(function (k) { return '<option value="' + k + '"' + (k === def ? ' selected' : '') + '>' + VK[k] + '</option>'; }).join('');
+    return '<div class="chartbox"><div class="field"><label for="' + id + '">කේන්ද්‍ර වර්ගය</label><select id="' + id + '">' + opts + '</select></div><div id="' + id + 'svg"></div></div>';
+  }
+  function drawChart(c, id) {
+    var kind = $(id).value, d = chartCells(c, kind), title = VK[kind];
+    $(id + 'svg').innerHTML = chartStyle === 'south' ? southSVG(d, title) : northSVG(d, title);
+  }
+
+  // ---------- rendering ----------
+  var cur = null, tabsList = ['chart', 'planets', 'panchanga', 'dasha', 'yoga', 'bhava', 'ashtakavarga', 'shadbala', 'porondam', 'transit', 'accuracy'];
+  function td(s, cls) { return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + s + '</td>'; }
+  function gname(g) { return GN[g]; }
+
+  function lagnaSensitivity(c) {
+    var o = c.input, jd = c.jd, f = function (t) { return JY.ascendantTropical(t, o.lat, o.lon).asc; };
+    var rate = JY.norm180(f(jd + 1 / 1440) - f(jd - 1 / 1440)) / 2; // deg per minute
+    var d = c.lagna.deg;
+    return { rate: rate, toNext: (30 - d) / rate, toPrev: d / rate };
+  }
+
+  function renderSummary(c) {
+    var m = c.by.moon, s = c.by.sun, sens = lagnaSensitivity(c), nearest = Math.min(sens.toNext, sens.toPrev);
+    var rows = [
+      ['ලග්නය', SIGN[c.lagna.sign] + ' ' + JC.dms(c.lagna.deg)],
+      ['චන්ද්‍ර රාශිය', SIGN[m.sign]],
+      ['ජන්ම නැකත', m.nakName + ' ' + m.pada + ' වන පාදය'],
+      ['සූර්ය රාශිය', SIGN[s.sign]],
+      ['උපන් වාරය', c.vara + (c.beforeSunrise ? ' (සූර්යෝදයට පෙර)' : '')],
+      ['තිථිය', c.panchanga.tithi.name],
+      ['උපන් දශාව', gname(c.dasha.firstLord) + ' (ශේෂය ' + ymd(c.dasha.balanceYears) + ')']
+    ];
+    c._sens = { nearest: nearest, rate: sens.rate };
+    return '<dl class="sum">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
+  }
+
+  function renderChartTab(c) {
+    var sens = c._sens, warn = sens.nearest < 10;
+    return '<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px"><h2>' + (c.input.name ? esc(c.input.name) + ' ගේ ' : '') + 'ජන්ම කේන්ද්‍රය</h2>' +
+      '<div class="seg" role="group" aria-label="කේන්ද්‍ර හැඩය"><button type="button" data-st="south" aria-pressed="' + (chartStyle === 'south') + '">සමචතුරස්‍ර</button><button type="button" data-st="north" aria-pressed="' + (chartStyle === 'north') + '">දියමන්ති</button></div></div>' +
+      '<div class="charts">' + chartBox(c, 'cA', 'D1') + chartBox(c, 'cB', 'D9') + '</div>' +
+      '<div class="legend" style="margin-top:12px"><span>ල = ලග්නය</span><span>(ව) = වක්‍රී</span><span>(අ) = අස්තංගත</span><span style="color:var(--good)">හරිත = උච්ච</span><span style="color:var(--bad)">රතු = නීච</span></div></div>' +
+      '<div class="card prose"><h3>උපන් වෙලාවේ සංවේදීතාව</h3><p>ලග්නය විනාඩියකට ආසන්න වශයෙන් අංශක ' + sens.rate.toFixed(2) + 'ක් ගමන් කරයි. ලග්නය රාශි සීමාවට ආසන්නම ඇත්තේ විනාඩි ' + sens.nearest.toFixed(1) + 'ක් දුරින්.</p>' +
+      (warn ? '<p class="err">උපන් වෙලාව විනාඩි ' + Math.ceil(sens.nearest) + ' ක් වෙනස් වුවහොත් ලග්න රාශිය වෙනස් විය හැක. මෙම කේන්ද්‍රයට පෙර උපන් වෙලාව නිවැරදි දැයි තහවුරු කරගන්න.</p>' : '<p class="lead">ලග්න රාශිය විනාඩි ' + Math.floor(sens.nearest) + ' ක වෙලා දෝෂයක් දක්වා නොවෙනස් වේ.</p>') + '</div>';
+  }
+
+  function statusPills(p) {
+    var s = '';
+    if (p.id !== 'rahu' && p.id !== 'ketu' && p.id !== 'sun' && p.id !== 'moon') s += p.retro ? '<span class="pill warn">වක්‍රී</span>' : '';
+    if (p.id === 'rahu' || p.id === 'ketu') s += '<span class="pill">වක්‍රී (නිත්‍ය)</span>';
+    if (p.combust) s += '<span class="pill bad">අස්තංගත</span>';
+    if (p.dignity === 'උච්ච' || p.dignity === 'ස්වක්ෂේත්‍ර' || p.dignity === 'මූලත්‍රිකෝණ') s += '<span class="pill good">' + p.dignity + '</span>';
+    else if (p.dignity === 'නීච') s += '<span class="pill bad">නීච</span>';
+    if (p.id !== 'rahu' && p.id !== 'ketu' && p.navamsa === p.sign) s += '<span class="pill good">වර්ගෝත්තම</span>';
+    return s;
+  }
+  function renderPlanets(c) {
+    var rows = '<tr class="lag">' + td('<b>ලග්නය</b>') + td(SIGN[c.lagna.sign]) + td(JC.dms(c.lagna.deg)) + td(c.lagna.nakName + ' ' + c.lagna.pada) + td(gname(JC.DL[c.lagna.nak % 9])) + td('1') + td(SIGN[c.lagna.navamsa]) + td('') + td('') + '</tr>';
+    c.grahas.forEach(function (p) {
+      rows += '<tr>' + td('<b>' + p.name + '</b>') + td(SIGN[p.sign]) + td(JC.dms(p.deg)) + td(p.nakName + ' ' + p.pada) + td(gname(p.nakLord)) + td(p.house) + td(SIGN[p.navamsa]) +
+        td(p.id === 'rahu' || p.id === 'ketu' ? '' : p.dignity) + td(statusPills(p)) + '</tr>';
+    });
+    var spd = c.grahas.filter(function (p) { return p.id !== 'rahu' && p.id !== 'ketu'; }).map(function (p) { return p.name + ' ' + (p.speed >= 0 ? '+' : '') + p.speed.toFixed(3) + '°/දිනය'; }).join(' · ');
+    return '<div class="card" style="display:flex;flex-direction:column;gap:14px"><h2>ග්‍රහ පිහිටීම් (නිරයන, ' + ({ lahiri: 'ලාහිරි', raman: 'රාමන්', kp: 'කේ.පී.' }[c.input.ayan]) + ' අයනාංශය ' + JC.dms(c.ayan) + ')</h2>' +
+      '<div class="tw"><table><thead><tr><th>ග්‍රහයා</th><th>රාශිය</th><th>අංශක</th><th>නැකත් පාදය</th><th>නැකත් අධිපති</th><th>භාවය</th><th>නවාංශය</th><th>ගෞරවය</th><th>තත්ත්වය</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="note">වේගය: ' + spd + '</p></div>';
+  }
+
+  function renderPanchanga(c) {
+    var p = c.panchanga, off = c.input.off, i = c.info;
+    function item(k, v, sub) { return '<div class="item"><b>' + k + '</b><span>' + v + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
+    var rk = c.rahuKala;
+    return '<div class="card" style="display:flex;flex-direction:column;gap:14px"><h2>පංචාංගය</h2><div class="kv">' +
+      item('වාරය', c.vara, c.beforeSunrise ? 'උපත සූර්යෝදයට පෙර බැවින් පෙර දින වාරය ගන්නා ලදී' : '') +
+      item('තිථිය', p.tithi.name + ' (' + p.tithi.paksha + ')', 'අවසන් වන්නේ ' + fmtJD(p.tithi.end, off)) +
+      item('නැකත', c.by.moon.nakName + ' ' + c.by.moon.pada + ' පාදය', 'අවසන් වන්නේ ' + fmtJD(p.nakshatra.end, off)) +
+      item('යෝගය', p.yoga.name, 'අවසන් වන්නේ ' + fmtJD(p.yoga.end, off)) +
+      item('කරණය', p.karana.name, 'අවසන් වන්නේ ' + fmtJD(p.karana.end, off)) +
+      item('සූර්යෝදය', fmtHM(c.sunrise), 'දේශීය වෙලාව') + item('සූර්යාස්තය', fmtHM(c.sunset), 'දේශීය වෙලාව') +
+      item('රාහු කාලය (ඒ දිනයේ)', fmtHM(rk.from) + ' සිට ' + fmtHM(rk.to) + ' දක්වා', 'සූර්යෝදයේ සිට අස්තය දක්වා කාලය අටට බෙදා') +
+      item('ගණය', JC.GANAN[i.gana === 'දේව' ? 'D' : i.gana === 'මනුෂ්‍ය' ? 'M' : 'R'] || i.gana, i.moola ? 'ගණ්ඩ මූල නැකතකි (අස්විද, අස්ලිය, මා, දෙට, මුල, රේවතී)' : '') +
+      item('චන්ද්‍ර රාශි අධිපති', gname(i.rasiLord)) + item('ලග්න අධිපති', gname(i.lagLord)) + item('නැකත් අධිපති', gname(i.nakLord)) +
+      '</div><p class="note">රාහු කාලය සහ සූර්යෝදය ගණනය කර ඇත්තේ දේශීය දිනය සඳහාය. තිථි, නැකත්, යෝග, කරණ අවසන් වෙලාවන් උපන් මොහොතට පසු ඉදිරියට ගණනය කළ ඒවාය.</p></div>';
+  }
+
+  function periodRow(l, s, e, off, cls) { return '<span><b>' + gname(l) + '</b></span><span class="note">' + fmtDate(s, off) + ' → ' + fmtDate(e, off) + '</span>'; }
+  function renderDasha(c) {
+    var off = c.input.off, now = nowJD(), d = c.dasha, out = '';
+    d.list.forEach(function (m) {
+      var isNow = now >= m.start && now < m.end, subs = JC.subPeriods(m.lord, m.start, m.end - m.start), body = '';
+      subs.forEach(function (a) {
+        var an = now >= a.start && now < a.end;
+        body += '<details class="' + (an ? 'now' : '') + '" data-l="' + a.lord + '" data-s="' + a.start + '" data-e="' + a.end + '" data-m="' + m.lord + '"><summary>' + periodRow(a.lord, a.start, a.end, off) + (an ? '<span class="pill warn">වත්මන්</span>' : '') + '</summary><div class="in"></div></details>';
+      });
+      out += '<details' + (isNow ? ' open class="now"' : '') + '><summary><span>' + gname(m.lord) + ' මහා දශාව</span><span class="note">' + fmtDate(m.start, off) + ' → ' + fmtDate(m.end, off) + ' (අවු. ' + m.years + ')</span>' + (isNow ? '<span class="pill warn">වත්මන්</span>' : '') + '</summary><div class="in" style="display:flex;flex-direction:column;gap:8px">' + body + '</div></details>';
+    });
+    return '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>විංශෝත්තරී දශා</h2>' +
+      '<p class="lead">උපන් විට ' + gname(d.firstLord) + ' දශාවේ ශේෂය ' + ymd(d.balanceYears) + '. අවුරුද්දක් දින 365.25 ලෙස සලකා ඇත. අන්තර්දශාව මත ඔබා ප්‍රත්‍යන්තර දශා බලන්න.</p>' + out + '</div>';
+  }
+  function fillPraty(det) {
+    var box = det.querySelector('.in'); if (box.dataset.done) return; box.dataset.done = 1;
+    var off = cur.input.off, s = +det.dataset.s, e = +det.dataset.e, now = nowJD();
+    var subs = JC.subPeriods(det.dataset.l, s, e - s), h = '<div class="tw"><table><thead><tr><th>ප්‍රත්‍යන්තර</th><th>ආරම්භය</th><th>අවසානය</th></tr></thead><tbody>';
+    subs.forEach(function (x) { var n = now >= x.start && now < x.end; h += '<tr>' + td('<b>' + gname(det.dataset.m) + ' / ' + gname(det.dataset.l) + ' / ' + gname(x.lord) + '</b>' + (n ? ' <span class="pill warn">වත්මන්</span>' : '')) + td(fmtDate(x.start, off)) + td(fmtDate(x.end, off)) + '</tr>'; });
+    box.innerHTML = h + '</tbody></table></div>';
+  }
+
+  function renderYoga(c) {
+    var y = c.yogas.map(function (x) { return '<div class="yoga"><b>' + x.name + '</b><p>' + x.text + '</p></div>'; }).join('') || '<p class="lead">මෙම කේන්ද්‍රයේ ප්‍රධාන යෝග කිහිපයෙන් (ගජකේසරී, බුධාදිත්‍ය, චන්ද්‍ර-මංගල, පඤ්ච මහාපුරුෂ, කේමද්‍රැම) කිසිවක් සැදී නැත.</p>';
+    var k = c.kuja, kd = k.lagna || k.moon || k.venus;
+    var kj = '<p>කුජ (අඟහරු) ලග්නයෙන් ' + c.by.mars.house + ' වන භාවයේ සිටී. ලග්නයෙන්: <b>' + (k.lagna ? 'දෝෂය ඇත' : 'නැත') + '</b>, චන්ද්‍රයාගෙන්: <b>' + (k.moon ? 'ඇත' : 'නැත') + '</b>, සිකුරුගෙන්: <b>' + (k.venus ? 'ඇත' : 'නැත') + '</b>.</p>' +
+      '<p class="lead">1, 2, 4, 7, 8, 12 භාවවල කුජ සිටීම කුජ දෝෂය ලෙස සලකයි. එය සම්ප්‍රදායික විශ්වාසයකි. කුජ ස්වක්ෂේත්‍රයේ හෝ උච්චයේ සිටීම, ගුරුගේ දෘෂ්ටිය වැනි භංග නීති ද ඇත.</p>';
+    var kar = '<div class="tw"><table><thead><tr><th>කාරකත්වය</th><th>ග්‍රහයා</th><th>අංශක (රාශිය තුළ)</th></tr></thead><tbody>' + c.karakas.map(function (x) { return '<tr>' + td(x.role) + td('<b>' + gname(x.g) + '</b>') + td(JC.dms(c.by[x.g].deg)) + '</tr>'; }).join('') + '</tbody></table></div>';
+    return '<div class="card" style="display:flex;flex-direction:column;gap:14px"><h2>යෝග</h2>' + y + '</div>' +
+      '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>කුජ දෝෂය</h2>' + kj + '</div>' +
+      '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>චර කාරකයන් (ජෛමිනි)</h2><p class="lead">රාශිය තුළ වැඩිම අංශක ඇති ග්‍රහයා ආත්මකාරකයා වේ. රාහු කේතු සලකා නැත.</p>' + kar + '</div>';
+  }
+
+  function renderBhava(c) {
+    var rows = '';
+    for (var h = 1; h <= 12; h++) {
+      var sg = (c.lagna.sign + h - 1) % 12, occ = c.grahas.filter(function (p) { return p.house === h; }).map(function (p) { return p.name; }).join(', ') || '—';
+      var asp = c.aspects[h].map(function (g) { return gname(g); }).join(', ') || '—';
+      rows += '<tr>' + td('<b>' + h + '</b>') + td(SIGN[sg]) + td(gname(JC.SLORD[sg])) + td(occ, 'wrapc') + td(asp, 'wrapc') + '</tr>';
+    }
+    return '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>භාව වගුව</h2><p class="lead">රාශි භාව ක්‍රමය (රාශිය = භාවය). දෘෂ්ටි: සියලු ග්‍රහයින්ට 7 වන, කුජට 4, 8, ගුරුට 5, 9, ශනිට 3, 10, රාහු කේතුට 5, 9.</p>' +
+      '<div class="tw"><table><thead><tr><th>භාවය</th><th>රාශිය</th><th>අධිපති</th><th>ග්‍රහයින්</th><th>දෘෂ්ටි කරන ග්‍රහයින්</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+
+  function renderTransit(c) {
+    var jd = nowJD(), o = c.input, ss = JC.sadeSati(c.by.moon.sign, jd, o), now = ss.now, rows = '';
+    JC.G.forEach(function (g) {
+      var l = now[g], sg = Math.floor(l / 30), fromMoon = (sg - c.by.moon.sign + 12) % 12 + 1, fromLag = (sg - c.lagna.sign + 12) % 12 + 1;
+      rows += '<tr>' + td('<b>' + gname(g) + '</b>') + td(SIGN[sg]) + td(JC.dms(l - sg * 30)) + td(JC.NAK[Math.floor(l / (40 / 3))]) + td(fromLag) + td(fromMoon) + '</tr>';
+    });
+    return '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>වත්මන් ගෝචර ග්‍රහ පිහිටීම්</h2><p class="lead">ගණනය කළ මොහොත: ' + fmtJD(jd, o.off) + ' (ඔබගේ උපන් වෙලාවේ කලාපයෙන්)</p>' +
+      '<div class="tw"><table><thead><tr><th>ග්‍රහයා</th><th>රාශිය</th><th>අංශක</th><th>නැකත</th><th>ලග්නයෙන් භාවය</th><th>චන්ද්‍රයාගෙන් භාවය</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="yoga"><b>ශනි ගෝචරය</b><p>' + (ss.status ? ss.status : 'දැනට සාඩේසාතිය, අෂ්ටම ශනි, කණ්ටක ශනි කිසිවක් නැත.') + '</p></div></div>';
+  }
+
+  function renderAccuracy(c) {
+    return '<div class="card prose"><h2>ගණනයේ නිරවද්‍යතාව</h2>' +
+      '<p>මෙම යෙදුම බාහිර ග්‍රන්ථාගාරයක් භාවිතා නොකර, ප්‍රකාශිත ගණිතමය ශ්‍රේණි බ්‍රවුසරය තුළම ගණනය කරයි. අන්තර්ජාලය අවශ්‍ය නැත, ඔබේ දත්ත කිසිතැනකට යවන්නේත් නැත.</p>' +
+      '<h3>භාවිතා කළ ක්‍රම</h3><ul><li>චන්ද්‍රයා: Meeus ගේ ELP කෙටි ශ්‍රේණිය (ප්‍රධාන පද 57)</li><li>සූර්යයා: Meeus ගේ සූර්ය දේශාංශ සූත්‍රය, නූටේෂන් සහ අපගමනය සහිතව</li><li>කුජ, බුධ, ගුරු, සිකුරු, ශනි: JPL ගේ සාමාන්‍ය කක්ෂ මූලාංග (1800–2050), ආලෝක කාලය සහිතව</li><li>ලග්නය: සත්‍ය නැඹුරුතාව සහ නූටේෂන් සහිත තාරකා කාලය</li><li>අයනාංශය: ලාහිරි 23°51′25″ (J2000), රාමන්, කේ.පී. විකල්ප</li><li>ΔT: Espenak-Meeus බහුපද (1800–2050), ඉන් පසු දීර්ඝ කාලීන අනුමානය</li></ul>' +
+      '<h3>සත්‍යාපනය</h3><ul><li>චන්ද්‍ර දේශාංශය Meeus ගේ ප්‍රකාශිත උදාහරණයට (1992-04-12, 133.162655°) හරියටම ගැළපේ.</li><li>සූර්ය දේශාංශය Meeus ගේ උදාහරණයට අංශක 0.00001 ක් තුළ ගැළපේ.</li><li>2025 වසරේ ශනි මීනයට, ගුරු මිථුනයට, රාහු කුම්භයට සහ රවි මේෂයට යාම ප්‍රකාශිත පංචාංග වේලාවන්ට පැය කිහිපයක් තුළ ගැළපේ.</li><li>සූර්යෝදය/අස්තය කොළඹ සහ ලන්ඩන් සඳහා ප්‍රකාශිත වේලාවලට විනාඩි 1 ක් තුළ ගැළපේ.</li><li>Swiss Ephemeris වැනි වෙනත් සම්පූර්ණ ephemeris එකක් සමඟ මෙහිදී සංසන්දනය කර නැත.</li></ul>' +
+      '<h3>අෂ්ටකවර්ග, ෂඩ්බල, පොරොන්දම්</h3><ul><li>අෂ්ටකවර්ග වගු පරාශර ක්‍රමයට අනුවයි. සෑම ග්‍රහයෙකුගේම මුළු බින්දු ගණන (රවි 48, චන්ද්‍ර 49, කුජ 39, බුධ 54, ගුරු 56, සිකුරු 52, ශනි 39, මුළු 337) සම්ප්‍රදායික අගයන්ට ගැළපේ. ඒවා හැර ත්‍රිකෝණ සහ ඒකාධිපත්‍ය ශෝධන සලකා නැත.</li><li>ෂඩ්බල ගණනය වෙනත් මෘදුකාංගයක් සමඟ සංසන්දනය කර නැත. ග්‍රන්ථ සහ මෘදුකාංග අතර අබ්ද, මාස අධිපතීන්, චන්ද්‍ර පක්ෂ බලය සහ දෘක් බලය ගණනයේ වෙනස්කම් ඇති බැවින් එය දළ මාර්ගෝපදේශයකි.</li><li>පොරොන්දම් නීති ප්‍රදේශ සහ ග්‍රන්ථ අනුව වෙනස් වේ. එක් එක් පොරොන්දමේ නීතිය ප්‍රතිඵල වගුවේ පෙන්වා ඇත.</li></ul><h3>අපේක්ෂිත දෝෂ ප්‍රමාණය</h3><ul><li>රවි, චන්ද්‍ර: අංශක 0.01 ට අඩු (විනාඩි 1 ක පමණ වෙලා දෝෂයක්)</li><li>කුජ, බුධ, ගුරු, සිකුරු, ශනි: සාමාන්‍යයෙන් අංශක 0.05 ට අඩු. 2050 න් පසු හෝ 1800 ට පෙර මෙය වැඩි විය හැක.</li><li>රාහු කේතු: මධ්‍යම නෝඩ් ප්‍රකාශිත පංචාංගවලට අංශක 0.01 ක් පමණ ආසන්නයි.</li><li>ලග්නය: ගණිතමය දෝෂය නොසැලකිය හැක. ප්‍රධාන දෝෂය උපන් වෙලාව සහ ස්ථානයයි. විනාඩි 4 ක වෙලා වෙනසක් ලග්නය අංශක 1 ක් වෙනස් කරයි.</li></ul>' +
+      '<h3>ඔබ සැලකිය යුතු දේ</h3><ul><li>උපන් වෙලාව හැකිතාක් නිවැරදි විය යුතුය. රෝහල් වාර්තාවේ වෙලාව භාවිතා කරන්න.</li><li>වේලා කලාපය නිවැරදි විය යුතුය. 1996 සහ 2006 ලංකා වෙලා වෙනස් කිරීම් ස්වයංක්‍රීයව සලකයි. 1946 ට පෙර (උදා: 1942–45 යුද්ධ කාලය) වෙලා වෙනස්කම් ස්වයංක්‍රීයව සලකා නැත, “අතින්” ක්‍රමයෙන් නිවැරදි UTC වෙනස දෙන්න.</li><li>සම්ප්‍රදායන් අතර ලාහිරි, රාමන්, කේ.පී. අයනාංශ සහ මධ්‍යම/සත්‍ය රාහු විවිධ වන නිසා පරිශීලකයා අනුව පැහැදිලි විකල්ප ලබා දී ඇත.</li><li>පලාපල, තාරා බල, චන්ද්‍ර බල සහ සුබ අසුබ වේලාවන් සම්ප්‍රදායික රීති මත පදනම් වූ සාමාන්‍ය විස්තරයකි. ඒවා වෛද්‍ය, නීති, මූල්‍ය හෝ වෘත්තීය තීරණවලට පදනම් කර නොගන්න. රාහු, යමඝණ්ඩ, ගුලික කාල ගණනය කර ඇත්තේ සූර්යෝදයේ සිට අස්තය දක්වා කාලය අටට බෙදාය.</li><li>ජ්‍යෝතිෂ අර්ථකථන විද්‍යාත්මකව සනාථ වී නැති සම්ප්‍රදායික විශ්වාසයකි. මෙහි ඇත්තේ ග්‍රහ පිහිටීම් ගණිතමය ගණනය සහ සම්ප්‍රදායික නිර්වචන පමණි.</li></ul></div>';
+  }
+
+
+  // ---------- Ashtakavarga ----------
+  function heat(v, lo, hi) { var p = Math.max(0, Math.min(1, (v - lo) / (hi - lo))); return 'background:color-mix(in srgb, var(--accent) ' + Math.round(p * 55) + '%, var(--surface))'; }
+  function renderAshtaka(c) {
+    var av = JC.ashtakavarga(c), ls = c.lagna.sign, i, head = '<th>ග්‍රහයා</th>';
+    for (i = 0; i < 12; i++) head += '<th class="n' + (i === ls ? ' lagcol' : '') + '">' + SIGN[i] + '</th>';
+    head += '<th class="n">මුළු</th>';
+    var rows = '';
+    JC.AV7.forEach(function (p) {
+      rows += '<tr><td><b>' + gname(p) + '</b></td>';
+      av.bav[p].forEach(function (v, k) { rows += '<td class="n heat' + (k === ls ? ' lagcol' : '') + '" style="' + heat(v, 0, 8) + '">' + v + '</td>'; });
+      rows += '<td class="n"><b>' + av.tot[p] + '</b></td></tr>';
+    });
+    rows += '<tr class="total"><td>සර්වාෂ්ටකවර්ග</td>';
+    av.sav.forEach(function (v, k) { rows += '<td class="n heat' + (k === ls ? ' lagcol' : '') + '" style="' + heat(v, 20, 36) + '">' + v + '</td>'; });
+    rows += '<td class="n">' + av.grand + '</td></tr>';
+    var hrows = '';
+    for (i = 1; i <= 12; i++) {
+      var sg = (ls + i - 1) % 12, v = av.sav[sg];
+      hrows += '<tr>' + td('<b>' + i + '</b>', 'n') + td(SIGN[sg]) + td('<span class="heat" style="' + heat(v, 20, 36) + ';padding:2px 10px;border-radius:4px">' + v + '</span>', 'n') + td(v >= 30 ? '<span class="pill good">ශක්තිමත්</span>' : v < 25 ? '<span class="pill bad">දුර්වල</span>' : '<span class="pill">සාමාන්‍ය</span>') + '</tr>';
+    }
+    var jd = nowJD(), now = JC.lonAt(jd, c.input), trows = '';
+    JC.AV7.forEach(function (p) {
+      var sg = Math.floor(now[p] / 30), v = av.bav[p][sg], s = av.sav[sg];
+      trows += '<tr>' + td('<b>' + gname(p) + '</b>') + td(SIGN[sg]) + td(v + ' / 8', 'n') + td(String(s), 'n') + td(v >= 4 ? '<span class="pill good">හිතකර</span>' : '<span class="pill bad">අහිතකර</span>') + '</tr>';
+    });
+    return '<div class="card" style="display:flex;flex-direction:column;gap:14px"><h2>අෂ්ටකවර්ග</h2>' +
+      '<p class="lead">සෑම ග්‍රහයෙකුගේම භින්නාෂ්ටකවර්ගය (රාශි 12 අනුව බින්දු) සහ සියල්ලේ එකතුව වන සර්වාෂ්ටකවර්ගය. ග්‍රහයෙකු සහ ලග්නය 8 දෙනාගෙන් හිතකර බින්දු ලැබේ. සම්පූර්ණ එකතුව 337 වේ.</p>' +
+      '<div class="tw"><table><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="note">තැඹිලි පාට රාමුව ලග්න රාශියයි. සර්වාෂ්ටකවර්ගයේ රාශියකට සාමාන්‍ය අගය 28 කි.</p></div>' +
+      '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>භාව අනුව සර්වාෂ්ටකවර්ගය</h2><p class="lead">ලග්නයෙන් ගණන් කළ භාව 12 ට අදාළ බින්දු. 28 ට වැඩි භාව සාමාන්‍යයෙන් ශක්තිමත් ලෙස සැලකේ.</p>' +
+      '<div class="tw"><table><thead><tr><th class="n">භාවය</th><th>රාශිය</th><th class="n">බින්දු</th><th>තත්ත්වය</th></tr></thead><tbody>' + hrows + '</tbody></table></div></div>' +
+      '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>වත්මන් ගෝචර බින්දු</h2><p class="lead">අද ග්‍රහයින් සිටින රාශිවල ඔවුන්ගේම අෂ්ටකවර්ග බින්දු. 4 හෝ ඊට වැඩි නම් ඒ ගෝචරය හිතකරයි.</p>' +
+      '<div class="tw"><table><thead><tr><th>ග්‍රහයා</th><th>වත්මන් රාශිය</th><th class="n">ග්‍රහයාගේ බින්දු</th><th class="n">සර්ව බින්දු</th><th>ඇගයීම</th></tr></thead><tbody>' + trows + '</tbody></table></div></div>';
+  }
+
+  // ---------- Shadbala ----------
+  function f1(x) { return x.toFixed(1); }
+  function renderShadbala(c) {
+    var sb = JC.shadbala(c), rows = '', det = '';
+    JC.AV7.forEach(function (g) {
+      var r = sb.by[g];
+      rows += '<tr>' + td('<b>' + gname(g) + '</b>') + td(f1(r.sthana.total), 'n') + td(f1(r.dig), 'n') + td(f1(r.kala.total), 'n') + td(f1(r.cheshta), 'n') + td(f1(r.nais), 'n') + td(f1(r.drik), 'n') +
+        td('<b>' + f1(r.total) + '</b>', 'n') + td('<b>' + r.rupas.toFixed(2) + '</b>', 'n') + td(r.req.toFixed(2), 'n') + td(r.ratio.toFixed(2) + (r.ratio >= 1 ? ' <span class="pill good">ප්‍රමාණවත්</span>' : ' <span class="pill bad">අඩුයි</span>'), 'n') + td('#' + r.rank, 'n') + '</tr>';
+      var k = r.kala, s = r.sthana;
+      det += '<details><summary><b>' + gname(g) + '</b><span class="note">ඉෂ්ට ' + f1(r.ishta) + ' · කෂ්ට ' + f1(r.kashta) + '</span></summary><div class="in"><div class="tw"><table><tbody>' +
+        '<tr><th colspan="2">ස්ථාන බල</th></tr><tr>' + td('උච්ච බල') + td(f1(s.uchcha), 'n') + '</tr><tr>' + td('සප්තවර්ගජ') + td(f1(s.sapta), 'n') + '</tr><tr>' + td('ඔජයුග්ම') + td(f1(s.oja), 'n') + '</tr><tr>' + td('කේන්ද්‍රාදි') + td(f1(s.kendra), 'n') + '</tr><tr>' + td('ද්‍රෙක්කාණ') + td(f1(s.drek), 'n') + '</tr>' +
+        '<tr><th colspan="2">කාල බල</th></tr><tr>' + td('නතෝන්නත') + td(f1(k.nata), 'n') + '</tr><tr>' + td('පක්ෂ') + td(f1(k.paksha), 'n') + '</tr><tr>' + td('ත්‍රිභාග') + td(f1(k.tribhaga), 'n') + '</tr><tr>' + td('අබ්ද') + td(f1(k.abda), 'n') + '</tr><tr>' + td('මාස') + td(f1(k.masa), 'n') + '</tr><tr>' + td('වාර') + td(f1(k.vara), 'n') + '</tr><tr>' + td('හෝරා') + td(f1(k.hora), 'n') + '</tr><tr>' + td('අයන') + td(f1(k.ayana), 'n') + '</tr>' +
+        '</tbody></table></div></div></details>';
+    });
+    var i = sb.info;
+    return '<div class="card" style="display:flex;flex-direction:column;gap:14px"><h2>ෂඩ්බල</h2>' +
+      '<p class="lead">රවි සිට ශනි දක්වා ග්‍රහයින් 7 දෙනාගේ බලය විරූප (60 = 1 රූප) වලින්. මුළු බලය අවශ්‍ය අවම බලයට සාපේක්ෂව සැසඳේ.</p>' +
+      '<div class="tw"><table><thead><tr><th>ග්‍රහයා</th><th class="n">ස්ථාන</th><th class="n">දිග්</th><th class="n">කාල</th><th class="n">චේෂ්ට</th><th class="n">නෛසර්ගික</th><th class="n">දෘක්</th><th class="n">මුළු (විරූප)</th><th class="n">රූප</th><th class="n">අවශ්‍ය රූප</th><th class="n">අනුපාතය</th><th class="n">ස්ථානය</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="note">උපන් මොහොතේ: හෝරාධිපති ' + gname(i.horaLord) + ', ' + (i.isDay ? 'දවල්' : 'රාත්‍රී') + ' ත්‍රිභාගාධිපති ' + gname(i.tribLord) + ', අබ්දාධිපති ' + gname(i.abdaLord) + ', මාසාධිපති ' + gname(i.masaLord) + '.</p></div>' +
+      '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>ග්‍රහයා අනුව විස්තර</h2>' + det + '</div>' +
+      '<div class="card prose"><h3>ගණනය කළ ක්‍රමය</h3><ul><li>උච්ච බලය: නීච ස්ථානයේ සිට දුර ÷ 3. සප්තවර්ගජ: රාශි, හෝරා, ද්‍රෙක්කාණ, සප්තාංශ, නවාංශ, ද්වාදශාංශ, ත්‍රිංශාංශ යන වර්ග 7 හි අධිපති සමඟ සංයුක්ත මිත්‍රත්වය.</li><li>කාල බලයේ අබ්ද සහ මාස අධිපතීන් සරල ක්‍රමයකින් ගණනය කර ඇත: සූර්යයා මේෂයට ඇතුළු වූ දිනයේ සහ වත්මන් රාශියට ඇතුළු වූ දිනයේ වාරාධිපතියා.</li><li>චන්ද්‍රයාගේ පක්ෂ බලය දෙගුණ කර ඇත. රවිගේ අයන බලය දෙගුණයි. ග්‍රහ යුද්ධ බලය සලකා නැත.</li><li>චේෂ්ට බලය: මධ්‍යම සහ සත්‍ය ස්ථානවල සාමාන්‍යය සහ ශීඝ්‍රෝච්ච අතර දුර ÷ 3. රවිට අයන බලය, චන්ද්‍රයාට පක්ෂ බලය ලැබේ.</li><li>දෘක් බලය: ග්‍රහයින්ගේ ශ්‍රීපති දෘෂ්ටි අගයන් සහ ශුභ/අශුභ ග්‍රහයින්ගේ වෙනස ÷ 4.</li><li>ෂඩ්බල ගණනය ග්‍රන්ථ සහ මෘදුකාංග අතර යම් වෙනස්කම් ඇත. මෙහි අගයන් වෙනත් මෘදුකාංගයක් සමඟ සංසන්දනය කර නැත, සංසන්දනයට පෙර දළ මාර්ගෝපදේශයක් ලෙස සලකන්න.</li></ul></div>';
+  }
+
+  // ---------- Porondam ----------
+  var pstate = { role: 'boy', name: '', date: '1993-11-02', time: '06:15:00', place: '12', example: true };
+  function placeOptions(sel) { return PLACES.map(function (p, i) { return '<option value="' + i + '"' + (String(i) === String(sel) ? ' selected' : '') + '>' + p[0] + '</option>'; }).join(''); }
+  function renderPorondam(c) {
+    var me = c.input.name || 'මෙම කේන්ද්‍රය';
+    return '<div class="card" style="display:flex;flex-direction:column;gap:14px"><h2>පොරොන්දම් බැලීම</h2>' +
+      '<p class="lead">ඉහත කේන්ද්‍රය සහ සහකරුගේ/සහකාරියගේ උපන් විස්තර සසඳා දස පොරොන්දම සහ අෂ්ටකූට දර්ශක පරීක්ෂා කරයි.</p>' +
+      '<form class="form" id="pf" autocomplete="off">' +
+      '<div class="field"><label for="prole">ඉහත කේන්ද්‍රය කා ගේද</label><select id="prole"><option value="boy"' + (pstate.role === 'boy' ? ' selected' : '') + '>පුරුෂයාගේ</option><option value="girl"' + (pstate.role === 'girl' ? ' selected' : '') + '>ස්ත්‍රියගේ</option></select></div>' +
+      '<div class="field"><label for="pname">අනෙක් පාර්ශවයේ නම (අමතර)</label><input id="pname" type="text" maxlength="60" value="' + esc(pstate.name) + '"></div>' +
+      '<div class="field"><label for="pdate">උපන් දිනය</label><input id="pdate" type="date" min="1800-01-01" max="2100-12-31" required value="' + pstate.date + '"></div>' +
+      '<div class="field"><label for="ptime">උපන් වෙලාව</label><input id="ptime" type="time" step="1" required value="' + pstate.time + '"></div>' +
+      '<div class="field"><label for="pplace">උපන් ස්ථානය</label><select id="pplace">' + placeOptions(pstate.place) + '</select></div>' +
+      '<div class="actions"><button class="btn" type="submit">පොරොන්දම් බලන්න</button><span class="note">' + (pstate.example ? 'දැන් පෙන්වන්නේ උදාහරණ දත්තවලින් ය. ' : '') + 'වේලා කලාපය ස්ථානය අනුව ස්වයංක්‍රීයව ගැනේ.</span></div></form>' +
+      '<div id="pres"></div></div>';
+  }
+  function computePartner(ps) {
+    var dp = ps.date.split('-').map(Number), tp = ps.time.split(':').map(Number), p = PLACES[+ps.place];
+    var off = p.length > 3 ? p[3] : slOffset(dp[0], dp[1], dp[2]);
+    return JC.compute({ name: ps.name, Y: dp[0], M: dp[1], D: dp[2], h: tp[0], mi: tp[1], s: tp[2] || 0, off: off, lat: p[1], lon: p[2], ayan: cur.input.ayan, node: cur.input.node });
+  }
+  function porondamResult() {
+    try {
+      var other = computePartner(pstate), res = JC.porondam(cur, other, pstate.role), n = res.passed;
+      var mk = function (list) { return '<div class="tw"><table><thead><tr><th>පොරොන්දම</th><th>තත්ත්වය</th><th>ගණනය</th><th>නීතිය</th></tr></thead><tbody>' + list.map(function (r) { return '<tr>' + td('<b>' + r.n + '</b>' + (r.major ? ' <span class="pill warn">ප්‍රධාන</span>' : '')) + td(r.ok ? '<span class="pill good">ගැළපේ</span>' : '<span class="pill bad">නොගැළපේ</span>') + td(r.d, 'wrapc') + td(r.r, 'wrapc') + '</tr>'; }).join('') + '</tbody></table></div>'; };
+      var failMajor = res.rows.filter(function (r) { return r.major && !r.ok; }).map(function (r) { return r.n; });
+      var verdict = n >= 8 ? 'ඉතා හොඳ ගැළපීමක්' : n >= 6 ? 'මධ්‍යස්ථ ගැළපීමක්' : 'ගැළපීම අඩුය';
+      var kj = res.kuja.balanced ? 'කුජ දෝෂය දෙපාර්ශවයටම සමානයි (' + (res.kuja.boy ? 'දෙදෙනාටම ඇත' : 'දෙදෙනාටම නැත') + ').' : 'කුජ දෝෂය එක් පාර්ශවයකට පමණක් ඇත (' + (res.kuja.boy ? 'පුරුෂයාට' : 'ස්ත්‍රියට') + '). සම්ප්‍රදායට අනුව මෙය විමසිය යුතුය.';
+      var mr = res.boy.by.moon, gr = res.girl.by.moon;
+      $('pres').innerHTML = '<div style="display:flex;flex-direction:column;gap:14px"><div class="verdict"><span class="big">' + n + ' / 10</span><span>' + verdict + '</span></div>' +
+        (failMajor.length ? '<p class="err">ප්‍රධාන පොරොන්දම් නොගැළපේ: ' + failMajor.join(', ') + '.</p>' : '') +
+        '<div class="kv"><div class="item"><b>පුරුෂයා</b><span>' + SIGN[mr.sign] + ' රාශිය</span><small>' + mr.nakName + ' ' + mr.pada + ' පාදය</small></div><div class="item"><b>ස්ත්‍රිය</b><span>' + SIGN[gr.sign] + ' රාශිය</span><small>' + gr.nakName + ' ' + gr.pada + ' පාදය</small></div></div>' +
+        '<h3>දස පොරොන්දම</h3>' + mk(res.rows) + '<h3>අෂ්ටකූට දර්ශක</h3>' + mk(res.extra) + '<h3>කුජ දෝෂය</h3><p>' + kj + '</p>' +
+        '<p class="note">පොරොන්දම් නීති පාසල්, ග්‍රන්ථ සහ ප්‍රදේශ අනුව වෙනස් වේ. වශ්‍ය, රාශි සහ ස්ත්‍රී දීර්ඝ නීති ශ්‍රී ලංකාවේ බහුලව පළ වන ස්වරූපයෙන් යොදා ඇත. අවසන් තීරණයට පෙර ඔබේ ජ්‍යෝතිෂවේදියා සමඟ සසඳා බලන්න.</p></div>';
+    } catch (e) { $('pres').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
+  }
+  function wirePor() {
+    var f = $('pf'); if (!f) return;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      pstate = { role: $('prole').value, name: $('pname').value.trim(), date: $('pdate').value, time: $('ptime').value, place: $('pplace').value, example: false };
+      if (!pstate.date || !pstate.time) { $('pres').innerHTML = '<p class="err">දිනය සහ වෙලාව ඇතුළත් කරන්න.</p>'; return; }
+      porondamResult();
+    });
+    porondamResult();
+  }
+
+  // ---------- Today / Phala / Subha / More ----------
+  var SHORTV = ['ඉරි', 'සඳු', 'අඟ', 'බදා', 'බ්‍රහ', 'සිකු', 'සෙන'];
+  function tRange(r) { return fmtHM(r.from) + ' – ' + fmtHM(r.to); }
+  function vPill(v) { return '<span class="pill ' + (v === 'good' ? 'good' : v === 'care' ? 'bad' : 'warn') + '">' + JP.VERDICT[v] + '</span>'; }
+  function item(k, v, sub) { return '<div class="item"><b>' + k + '</b><span>' + v + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
+
+  function renderToday(c) {
+    var t = JP.today(c), i = t.info, tm = i.times, off = c.input.off, pj = t.pj;
+    var dstr = t.date[0] + '-' + pad(t.date[1]) + '-' + pad(t.date[2]);
+    var hero = '<div class="card hero ' + i.verdict + '"><div class="note">' + dstr + ' · ' + JC.VARA[i.wd] + '</div><h2>' + JP.VERDICT[i.verdict] + '</h2><ul class="why">' + i.why.map(function (w) { return '<li>' + w + '</li>'; }).join('') + '</ul></div>';
+    var you = '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>ඔබට අද</h2><div class="kv">' +
+      item('තාරා බලය', i.tara.n + (i.tara.good ? ' (හිතකර)' : ' (අහිතකර)'), i.tara.t) +
+      item('චන්ද්‍ර බලය', 'චන්ද්‍රයා ජන්ම චන්ද්‍රයාගෙන් ' + i.chandraH + ' වන රාශියේ', JP.CHANDRA_T[i.chandra]) + '</div></div>';
+    var pan = '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>අද පංචාංගය</h2><div class="kv">' +
+      item('තිථිය', pj.tithi.name, pj.tithi.paksha + ' · අවසන් ' + fmtJD(pj.tithi.end, off)) +
+      item('නැකත', pj.nakshatra.name, 'අවසන් ' + fmtJD(pj.nakshatra.end, off)) +
+      item('යෝගය', pj.yoga.name, 'අවසන් ' + fmtJD(pj.yoga.end, off)) +
+      item('කරණය', pj.karana.name, 'අවසන් ' + fmtJD(pj.karana.end, off)) + '</div></div>';
+    var rows = function (l, v, pill) { return '<div class="trow"><span>' + l + '</span><b>' + v + '</b>' + (pill || '') + '</div>'; };
+    var times = '<div class="card"><h2 style="margin-bottom:6px">අද සුබ අසුබ වේලාවන්</h2>' +
+      rows('සූර්යෝදය', fmtHM(tm.rise)) + rows('සූර්යාස්තය', fmtHM(tm.set)) +
+      rows('රාහු කාලය', tRange(tm.rahu), '<span class="pill bad">අසුබ</span>') +
+      rows('යමඝණ්ඩ කාලය', tRange(tm.yama), '<span class="pill bad">අසුබ</span>') +
+      rows('ගුලික කාලය', tRange(tm.gulika), '<span class="pill warn">ප්‍රවේශම්</span>') +
+      (tm.abhijit ? rows('අභිජිත් මුහුර්තය', tRange(tm.abhijit), '<span class="pill good">සුබ</span>') : rows('අභිජිත් මුහුර්තය', 'බදාදා දිනයේ සලකන්නේ නැත')) +
+      rows('බ්‍රහ්ම මුහුර්තය', tRange(tm.brahma), '<span class="pill good">සුබ</span>') +
+      '<p class="note" style="margin-top:8px">වේලාවන් ඔබේ උපන් ස්ථානයේ දේශීය වේලාවෙන් ගණනය කර ඇත.</p></div>';
+    return hero + you + pan + times + '<a class="btn" style="text-align:center;text-decoration:none" href="#subha">ඉදිරි දින 30 බලන්න</a>';
+  }
+
+  function toneLabel(t) { return t === 'good' ? '<span class="pill good">හිතකර</span>' : t === 'care' ? '<span class="pill bad">ප්‍රවේශම්</span>' : '<span class="pill warn">මිශ්‍ර</span>'; }
+  function renderPhala(c) {
+    var ov = JP.overview(c), now = nowJD(), dp = JP.dashaPhala(c, now), gc = JP.gochara(c, now), gp = JP.grahaPhala(c), off = c.input.off;
+    var gen = '<div class="card" style="display:flex;flex-direction:column;gap:14px"><h2>ඔබේ කේන්ද්‍රය</h2>' +
+      '<div class="yoga"><b>' + ov.lagna.title + '</b><p class="ptext">' + ov.lagna.text + '</p></div>' +
+      '<div class="yoga"><b>' + ov.rasi.title + '</b><p class="ptext">' + ov.rasi.text + '</p></div>' +
+      '<div class="yoga"><b>' + ov.nak.title + '</b><p class="ptext">' + ov.nak.text + '</p></div>' +
+      '<div class="yoga"><b>ලග්නාධිපති</b><p class="ptext">' + ov.lord + '</p></div></div>';
+    var das = '';
+    if (dp) {
+      das = '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>වත්මන් දශාව</h2>' +
+        '<div class="yoga"><b>' + gname(dp.maha.lord) + ' මහා දශාව</b><span class="note"> ' + fmtDate(dp.maha.start, off) + ' → ' + fmtDate(dp.maha.end, off) + '</span><p class="ptext">' + dp.mahaText + '</p></div>' +
+        (dp.antar ? '<div class="yoga"><b>' + gname(dp.antar.lord) + ' අන්තර් දශාව</b><span class="note"> ' + fmtDate(dp.antar.start, off) + ' → ' + fmtDate(dp.antar.end, off) + '</span><p class="ptext">' + dp.antarText + '</p></div>' : '') +
+        (dp.upcoming.length ? '<p class="note">ඉදිරි අන්තර් දශා: ' + dp.upcoming.map(function (u) { return gname(u.lord) + ' (' + fmtDate(u.start, off) + ')'; }).join(', ') + '</p>' : '') + '</div>';
+    }
+    var gr = '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>වත්මන් ගෝචර පලාපල</h2><p class="lead">ජන්ම චන්ද්‍රයාගේ සිට අද ග්‍රහයින් සිටින භාව අනුව.</p>' +
+      '<div class="tw"><table><thead><tr><th>ග්‍රහයා</th><th>රාශිය</th><th class="n">භාවය</th><th>ඇගයීම</th></tr></thead><tbody>' +
+      gc.rows.map(function (r) { return '<tr>' + td('<b>' + r.name + '</b>') + td(SIGN[r.sign]) + td(String(r.house), 'n') + td(r.good ? '<span class="pill good">හිතකර</span>' : '<span class="pill bad">අඩු හිතකර</span>') + '</tr>'; }).join('') + '</tbody></table></div>' +
+      gc.rows.filter(function (r) { return r.id === 'jupiter' || r.id === 'saturn'; }).map(function (r) { return '<div class="yoga"><b>' + r.name + ' ගෝචරය</b><p class="ptext">' + JP.gochaNote(r) + '</p></div>'; }).join('') +
+      '<div class="yoga"><b>ශනි ගෝචරය</b><p class="ptext">' + (gc.sade.status ? gc.sade.status : 'දැනට සාඩේසාතිය, අෂ්ටම ශනි, කණ්ටක ශනි කිසිවක් නැත.') + '</p></div></div>';
+    var pl = '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>ග්‍රහ පලාපල</h2><p class="lead">ග්‍රහයා සිටින භාවය, රාශිය සහ ශක්තිය අනුව.</p>' +
+      gp.map(function (x) { return '<details><summary><b>' + x.name + '</b><span class="note">' + x.house + ' වන භාවය</span>' + toneLabel(x.tone) + '</summary><div class="in"><p class="ptext">' + x.text + '</p></div></details>'; }).join('') + '</div>';
+    var note = '<div class="card"><p class="note">පලාපල සම්ප්‍රදායික ජ්‍යෝතිෂ රීති මත පදනම් වූ සාමාන්‍ය විස්තරයකි. ඒවා විද්‍යාත්මකව සනාථ වී නැත. වෛද්‍ය, නීති, මූල්‍ය හෝ වෘත්තීය තීරණවලට පදනම් කර නොගන්න. යෝග සහ දෝෂ “තවත්” කොටසේ ඇත.</p></div>';
+    return gen + das + gr + pl + note;
+  }
+
+  function dayRow(d) {
+    return '<div class="day ' + d.verdict + '" data-v="' + d.verdict + '"><div class="dd"><b>' + pad(d.D) + '</b><span>' + pad(d.M) + ' · ' + SHORTV[d.wd] + '</span></div><div class="dm"><div><b>' + d.tithi + '</b> · ' + d.nak + '</div><div class="r">' + d.why.join(' · ') + '</div></div>' + '<span class="pill ' + (d.verdict === 'good' ? 'good' : d.verdict === 'care' ? 'bad' : 'warn') + '">' + ({ good: 'හිතකර', mixed: 'මධ්‍යස්ථ', care: 'ප්‍රවේශම්' })[d.verdict] + '</span></div>';
+  }
+  function renderSubha(c) {
+    var days = JP.outlook(c, 30), good = days.filter(function (d) { return d.verdict === 'good'; });
+    var best = good.slice(0, 5).map(function (d) { return pad(d.M) + '-' + pad(d.D) + ' (' + SHORTV[d.wd] + ')'; }).join(', ') || 'ඉදිරි දින 30 තුළ සම්පූර්ණයෙන් හිතකර දින නොමැත';
+    return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>ඉදිරි දින 30</h2><p class="lead">ඔබේ ජන්ම නැකත (' + c.by.moon.nakName + ') සහ චන්ද්‍ර රාශිය (' + SIGN[c.by.moon.sign] + ') අනුව. සෑම දිනයක්ම සූර්යෝදය වේලාවට ගණනය කර ඇත.</p>' +
+      '<p><b>ඉදිරි හිතකර දින:</b> ' + best + '</p>' +
+      '<div class="seg" role="group" aria-label="පෙරහන"><button type="button" data-f="all" aria-pressed="true">සියල්ල</button><button type="button" data-f="good" aria-pressed="false">හිතකර දින</button></div></div>' +
+      '<div class="days" id="days">' + days.map(dayRow).join('') + '</div>' +
+      '<div class="card"><p class="note">තාරා බලය, චන්ද්‍ර බලය, රික්ත තිථි, අමාවක, අසුබ යෝග සහ විෂ්ටි කරණය පදනම් කර ගත් සාමාන්‍ය ඇගයීමකි. අලුත් කටයුත්තක් ආරම්භයට නිශ්චිත මුහුර්තයක් අවශ්‍ය නම් ජ්‍යෝතිෂවේදියෙකුගෙන් විමසන්න. පුර පසළොස්වක සහ අමාවක තිථි පෙන්වා ඇතත්, ශ්‍රී ලංකාවේ පොහොය දින රජයේ දින දර්ශනයට අනුව තහවුරු කරගන්න.</p></div>';
+  }
+
+  var MORE_ITEMS = [['panchanga', 'පංචාංගය', 'තිථි, නැකත, යෝග, කරණ'], ['dasha', 'විංශෝත්තරී දශා', 'මහා, අන්තර්, ප්‍රත්‍යන්තර'], ['yoga', 'යෝග සහ දෝෂ', 'ගජකේසරී, කුජ දෝෂය, චර කාරක'], ['ashtakavarga', 'අෂ්ටකවර්ග', 'බින්දු වගු'],
+    ['shadbala', 'ෂඩ්බල', 'ග්‍රහ බල'], ['porondam', 'පොරොන්දම්', 'දස පොරොන්දම සහ අෂ්ටකූට'], ['transit', 'ගෝචර', 'වත්මන් ග්‍රහ පිහිටීම් සහ සාඩේසාතිය'], ['accuracy', 'නිරවද්‍යතාව', 'ගණන ක්‍රම සහ සීමාවන්']];
+  function renderMore(c) {
+    return '<div class="card"><h2 style="margin-bottom:4px">තවත්</h2>' + MORE_ITEMS.map(function (m) { return '<a class="mrow" href="#' + m[0] + '"><div><b>' + m[1] + '</b><small>' + m[2] + '</small></div><i>›</i></a>'; }).join('') + '</div>' +
+      '<div class="card"><a class="mrow" href="#edit"><div><b>උපන් විස්තර වෙනස් කරන්න</b><small>දිනය, වෙලාව, ස්ථානය, අයනාංශය</small></div><i>›</i></a></div>';
+  }
+
+  var RENDER = { chart: function (c) { var s = renderSummary(c); return s + renderChartTab(c); }, planets: renderPlanets, panchanga: renderPanchanga, dasha: renderDasha, yoga: renderYoga, bhava: renderBhava, ashtakavarga: renderAshtaka, shadbala: renderShadbala, porondam: renderPorondam, transit: renderTransit, today: renderToday, phala: renderPhala, subha: renderSubha, more: renderMore, accuracy: renderAccuracy };
+
+  var IDS = ['today', 'chart', 'planets', 'bhava', 'phala', 'subha', 'more', 'panchanga', 'dasha', 'yoga', 'ashtakavarga', 'shadbala', 'porondam', 'transit', 'accuracy'];
+  var GROUP = { today: 'today', chart: 'chart', planets: 'chart', bhava: 'chart', phala: 'phala', subha: 'subha', more: 'more', edit: 'more' };
+  var SUBNAV = [['chart', 'කේන්ද්‍රය'], ['planets', 'ග්‍රහ'], ['bhava', 'භාව']];
+  var hasProfile = false;
+
+  function subnav(cur) { return '<div class="seg subnav" role="tablist">' + SUBNAV.map(function (s) { return '<a href="#' + s[0] + '" aria-current="' + (s[0] === cur) + '">' + s[1] + '</a>'; }).join('') + '</div>'; }
+  function renderAll(c) {
+    cur = c;
+    var main = $('panels'); Array.prototype.forEach.call(main.querySelectorAll('.gen'), function (n) { n.remove(); });
+    IDS.forEach(function (t) {
+      var s = document.createElement('section'); s.className = 'panel gen'; s.id = 'p-' + t; var pre = '';
+      if (GROUP[t] === 'chart') pre = subnav(t); else if (!GROUP[t]) pre = '<a class="back" href="#more">‹ තවත්</a>';
+      s.innerHTML = pre + RENDER[t](c); main.appendChild(s);
+    });
+    var m = c.by.moon; $('who').textContent = (c.input.name ? c.input.name + ' · ' : '') + SIGN[c.lagna.sign] + ' ලග්නය · ' + m.nakName;
+    $('bnav').hidden = false; wire(); showTab();
+  }
+  function wire() {
+    ['cA', 'cB'].forEach(function (id) { var el = $(id); if (!el) return; el.addEventListener('change', function () { drawChart(cur, id); }); drawChart(cur, id); });
+    document.querySelectorAll('[data-st]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        chartStyle = b.dataset.st; try { localStorage.setItem('jy-style', chartStyle); } catch (e) {}
+        document.querySelectorAll('[data-st]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.st === chartStyle); });
+        drawChart(cur, 'cA'); drawChart(cur, 'cB');
+      });
+    });
+    document.querySelectorAll('#p-dasha details[data-l]').forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) fillPraty(d); }); if (d.open) fillPraty(d); });
+    document.querySelectorAll('[data-f]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        document.querySelectorAll('#days .day').forEach(function (d) { d.hidden = b.dataset.f === 'good' && d.dataset.v !== 'good'; });
+      });
+    });
+    wirePor();
+  }
+  function showTab() {
+    var t = (location.hash || '').slice(1), valid = IDS.concat(['edit']);
+    if (valid.indexOf(t) < 0) t = hasProfile ? 'today' : 'edit';
+    document.querySelectorAll('.panel').forEach(function (p) { p.hidden = p.id !== 'p-' + t; });
+    var g = GROUP[t] || 'more';
+    document.querySelectorAll('#bnav a').forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('href') === '#' + g ? 'true' : 'false'); });
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  window.addEventListener('hashchange', showTab);
+
+  // ---------- profile ----------
+  var PKEY = 'jy-profile', SKEY = 'jy-saved';
+  function formState() { var f = {}; ['name', 'date', 'time', 'place', 'lat', 'lon', 'tzmode', 'off', 'ayan', 'node'].forEach(function (k) { f[k] = $(k).value; }); return f; }
+  function fillForm(f) { Object.keys(f).forEach(function (k) { if ($(k)) $(k).value = f[k]; }); tzNote(); }
+  function saveProfile() { try { localStorage.setItem(PKEY, JSON.stringify(formState())); } catch (e) {} }
+  function loadProfile() { try { var s = localStorage.getItem(PKEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function go(user) {
+    $('err').textContent = '';
+    try {
+      var o = readInputs(), c = JC.compute(o);
+      if (user) { hasProfile = true; $('banner').hidden = true; saveProfile(); }
+      renderAll(c);
+      if (user) { if (location.hash === '#today') showTab(); else location.hash = '#today'; }
+    } catch (e) { $('err').textContent = e.message; }
+  }
+  $('f').addEventListener('submit', function (e) { e.preventDefault(); go(true); });
+
+  function loadSaved() { try { return JSON.parse(localStorage.getItem(SKEY) || '[]'); } catch (e) { return []; } }
+  function storeSaved(a) { try { localStorage.setItem(SKEY, JSON.stringify(a)); } catch (e) {} }
+  function drawSaved() {
+    var a = loadSaved(), box = $('saved'); box.hidden = !a.length; box.innerHTML = '';
+    a.forEach(function (s, i) {
+      var chip = document.createElement('span'); chip.className = 'chip';
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = s.label; b.addEventListener('click', function () { fillForm(s.f); go(true); });
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'ඉවත් කරන්න'); x.addEventListener('click', function () { var l = loadSaved(); l.splice(i, 1); storeSaved(l); drawSaved(); });
+      chip.appendChild(b); chip.appendChild(x); box.appendChild(chip);
+    });
+  }
+  $('save').addEventListener('click', function () {
+    var f = formState(); if (!f.date || !f.time) { $('err').textContent = 'සුරැකීමට පෙර දිනය සහ වෙලාව ඇතුළත් කරන්න.'; return; }
+    var a = loadSaved(); a.unshift({ label: (f.name || 'නමක් නැත') + ' · ' + f.date, f: f }); storeSaved(a.slice(0, 12)); drawSaved();
+  });
+
+  // ---------- start ----------
+  var prof = loadProfile();
+  if (prof) { hasProfile = true; fillForm(prof); $('banner').hidden = true; }
+  else { $('name').value = ''; $('date').value = '1990-05-15'; $('time').value = '10:30:00'; pl.value = '0'; syncPlace(); }
+  tzNote(); drawSaved(); go(false);
+})();
+
+</script>
+</body>
+</html>
